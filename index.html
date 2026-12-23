@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学霸打印盒 · 小学口算/单词默写/四线三格字帖/田字格一键出卷神器</title>
+<style>
+  :root {
+    --primary: #EA580C;
+    --primary-soft: #FFF7ED;
+    --accent: #0D9488;
+    --ink: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --bg: #FEFCE8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(180deg, #FFF7ED 0%, #F8FAFC 260px);
+    color: var(--ink); min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(120deg, #C2410C 0%, #EA580C 55%, #F59E0B 100%);
+    color: #fff; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 16px rgba(194,65,12,0.22);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; background: #fff; color: #EA580C;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .brand h1 { font-size: 21px; font-weight: 900; }
+  .brand p { font-size: 12.5px; color: #FFEDD5; margin-top: 2px; }
+  .h-right { display: flex; align-items: center; gap: 12px; }
+  .safe-pill {
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .lic-btn {
+    background: #FEF08A; color: #713F12; border: none; border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .lic-btn.active { background: #10B981; color: #fff; }
+
+  .wrap { max-width: 1360px; margin: 20px auto; padding: 0 22px 48px; }
+  .tabs { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    background: #fff; border: 2px solid #FED7AA; color: #9A3412; padding: 12px 22px;
+    border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: all .15s;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 6px 18px rgba(234,88,12,0.24); }
+
+  .layout { display: grid; grid-template-columns: 330px 1fr; gap: 22px; align-items: start; }
+  .sidebar {
+    background: #fff; border-radius: 18px; padding: 20px; border: 1.5px solid #FED7AA;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05); position: sticky; top: 18px;
+  }
+  .sidebar h2 { font-size: 16px; color: #9A3412; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #FFEDD5; }
+  label { display: block; font-size: 13px; font-weight: 800; color: #334155; margin-top: 12px; margin-bottom: 5px; }
+  select, input[type="text"], input[type="number"], textarea {
+    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+    font-size: 13.5px; font-family: inherit; background: #fff;
+  }
+  textarea { resize: vertical; line-height: 1.5; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--primary); }
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 15px;
+    font-weight: 900; cursor: pointer; margin-top: 12px; transition: opacity .15s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-gen { background: var(--primary); color: #fff; }
+  .btn-print { background: var(--accent); color: #fff; }
+  .btn-sub { background: #FFF7ED; color: #9A3412; border: 1.5px solid #FDBA74; font-size: 13px; padding: 9px; }
+
+  .preview-col { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .a4-page {
+    width: 210mm; min-height: 296mm; background: #fff; padding: 13mm 14mm;
+    box-shadow: 0 10px 36px rgba(15,23,42,0.12); border-radius: 4px;
+    position: relative; overflow: hidden; page-break-after: always;
+  }
+  .a4-page:last-child { page-break-after: auto; }
+  .wm {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; font-weight: 900; color: rgba(234,88,12,0.09); transform: rotate(-28deg);
+    pointer-events: none; letter-spacing: 8px; z-index: 5;
+  }
+  .sheet-title { text-align: center; font-size: 22px; font-weight: 900; color: #0F172A; letter-spacing: 1px; margin-bottom: 8px; }
+  .sheet-meta {
+    display: flex; justify-content: space-between; font-size: 13px; color: #334155;
+    border-bottom: 2px solid #0F172A; padding-bottom: 8px; margin-bottom: 14px; font-weight: 700;
+  }
+  .math-grid { display: grid; gap: 10px 16px; font-family: "Microsoft YaHei", Consolas, sans-serif; }
+  .m-item { font-size: 16px; font-weight: 700; padding: 7px 4px; color: #111827; display: flex; align-items: center; }
+  .m-item .idx { font-size: 11px; color: #94A3B8; width: 24px; flex-shrink: 0; font-weight: 600; }
+  .m-item .ans-blank { display: inline-block; min-width: 52px; border-bottom: 1.5px solid #475569; margin-left: 6px; height: 20px; }
+  .m-item .ans-val { color: #DC2626; font-weight: 900; margin-left: 6px; }
+  /* Vertical math box */
+  .v-item { border: 1px dashed #CBD5E1; border-radius: 6px; padding: 10px 14px 54px; font-size: 16px; font-weight: 700; position: relative; }
+  .v-idx { font-size: 11px; color: #94A3B8; position: absolute; top: 4px; left: 6px; }
+  .v-expr { text-align: center; font-size: 18px; letter-spacing: 1px; }
+
+  /* English 4-line ruled copybook & dictation */
+  .eng-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  .eng-row { display: flex; align-items: flex-end; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #E2E8F0; font-size: 15px; }
+  .eng-row .num { font-size: 11.5px; color: #94A3B8; width: 22px; flex-shrink: 0; }
+  .eng-row .prompt { font-weight: 800; color: #0F172A; min-width: 96px; }
+  .eng-row .line { flex: 1; border-bottom: 1.5px solid #334155; height: 24px; }
+
+  .four-line-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .fl-label { width: 110px; font-size: 13px; color: #475569; font-weight: 700; text-align: right; flex-shrink: 0; }
+  .fl-track {
+    flex: 1; height: 42px; position: relative;
+    background:
+      linear-gradient(#93C5FD, #93C5FD) 0 0 / 100% 1px no-repeat,
+      linear-gradient(#FCA5A5, #FCA5A5) 0 14px / 100% 1px no-repeat,
+      linear-gradient(#DC2626, #DC2626) 0 28px / 100% 1px no-repeat,
+      linear-gradient(#93C5FD, #93C5FD) 0 41px / 100% 1px no-repeat;
+    display: flex; align-items: center; padding: 0 10px; gap: 28px;
+    font-family: "Comic Sans MS", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+    font-size: 26px; letter-spacing: 1px; line-height: 1;
+  }
+  .fl-word-solid { color: #0F172A; font-weight: 700; margin-top: -10px; }
+  .fl-word-trace { color: #CBD5E1; font-weight: 700; margin-top: -10px; }
+
+  /* Chinese Tianzige + Pinyin */
+  .tz-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tz-word { display: flex; gap: 2px; margin-right: 12px; }
+  .tz-cell { width: 52px; display: flex; flex-direction: column; }
+  .py-box {
+    height: 22px; border: 1px solid #86EFAC; border-bottom: none; background: #F0FDF4;
+    position: relative; text-align: center; font-size: 13px; color: #334155; font-weight: 700; line-height: 20px;
+  }
+  .tz-box {
+    width: 52px; height: 52px; border: 1.5px solid #EF4444; position: relative;
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+    font-family: "KaiTi", "STKaiti", "楷体", serif; color: #0F172A;
+    background:
+      linear-gradient(to right, transparent 49.2%, rgba(239,68,68,0.35) 49.2%, rgba(239,68,68,0.35) 50.8%, transparent 50.8%),
+      linear-gradient(to bottom, transparent 49.2%, rgba(239,68,68,0.35) 49.2%, rgba(239,68,68,0.35) 50.8%, transparent 50.8%);
+  }
+  .tz-box.trace { color: #CBD5E1; }
+
+  .foot-tip {
+    position: absolute; bottom: 7mm; left: 14mm; right: 14mm;
+    display: flex; justify-content: space-between; font-size: 11px; color: #94A3B8;
+    border-top: 1px solid #E2E8F0; padding-top: 4px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 480px; padding: 26px 28px; box-shadow: 0 24px 64px rgba(0,0,0,0.3); }
+  .modal h2 { font-size: 20px; color: #9A3412; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: #475569; line-height: 1.55; margin-bottom: 14px; }
+  .dev-box { background: #FFF7ED; border: 1.5px solid #FDBA74; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .dev-box code { font-family: Consolas, monospace; font-size: 16px; font-weight: 900; color: #C2410C; letter-spacing: 1px; }
+  .msg { font-size: 13px; font-weight: 700; min-height: 20px; margin: 8px 0; }
+  .msg.err { color: #DC2626; } .msg.ok { color: #059669; }
+  .mobile-tip {
+    display: none; margin-top: 10px; background: #FFF7ED; border: 1px dashed #FDBA74;
+    border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #9A3412; line-height: 1.45;
+  }
+  .page-scaler { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+  @media (max-width: 900px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+    header { padding: 12px 14px; flex-direction: column; align-items: stretch; gap: 8px; }
+    .brand { gap: 10px; min-width: 0; }
+    .brand > div:last-child { min-width: 0; flex: 1; }
+    .logo { width: 38px; height: 38px; font-size: 20px; border-radius: 10px; flex: 0 0 38px; }
+    .brand h1 { font-size: 15px; line-height: 1.3; word-break: break-word; }
+    .brand p { font-size: 11px; line-height: 1.35; word-break: break-word; }
+    .h-right { width: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .safe-pill { font-size: 10.5px; padding: 4px 8px; }
+    .lic-btn { font-size: 11.5px; padding: 6px 10px; white-space: nowrap; }
+
+    .wrap { margin: 10px auto; padding: 0 10px 32px; width: 100%; max-width: 100%; }
+    .tabs { gap: 6px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tab { padding: 9px 4px; font-size: 11.5px; text-align: center; border-radius: 10px; line-height: 1.3; min-width: 0; word-break: break-word; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .sidebar { position: static; padding: 14px 12px; border-radius: 14px; width: 100%; }
+    .sidebar h2 { font-size: 15px; margin-bottom: 8px; }
+    label { font-size: 12.5px; margin-top: 10px; }
+    select, input[type="text"], input[type="number"], textarea { font-size: 14px; padding: 9px 10px; max-width: 100%; }
+    .btn { padding: 12px; font-size: 14.5px; margin-top: 10px; }
+    .mobile-tip { display: block; word-break: break-word; }
+
+    .preview-col { width: 100%; overflow: hidden; align-items: center; }
+    .page-scaler {
+      width: 210mm;
+      transform-origin: top center;
+      margin-bottom: -120mm;
+    }
+  }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff !important; }
+    header, .tabs, .sidebar, .modal-bg, .mobile-tip { display: none !important; }
+    .wrap { max-width: none; margin: 0; padding: 0; }
+    .layout { display: block; }
+    .preview-col { gap: 0; overflow: visible !important; }
+    .page-scaler { width: 210mm !important; transform: none !important; margin: 0 !important; gap: 0 !important; }
+    .a4-page { box-shadow: none; border-radius: 0; margin: 0; width: 210mm; min-height: 296mm; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">学</div>
+    <div>
+      <h1>学霸打印盒 v1.0 · 小学每日练习一键出卷</h1>
+      <p>口算/竖式无限出题 ＋ 英语单词默写与四线三格字帖 ＋ 拼音田字格听写单</p>
+    </div>
+  </div>
+  <div class="h-right">
+    <div class="safe-pill">👀 护眼纸质打印 · 无广告永久离线</div>
+    <button id="licBadge" class="lic-btn" onclick="openLicModal()">未激活 · 点击激活</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" id="t-math" onclick="switchTab('math')">➕ 小学数学口算 / 竖式卷</button>
+    <button class="tab" id="t-eng" onclick="switchTab('eng')">🔤 英语单词默写 / 四线三格字帖</button>
+    <button class="tab" id="t-cn" onclick="switchTab('cn')">✍️ 汉字田字格 / 听写描红单</button>
+  </div>
+
+  <!-- Tab 1: Math -->
+  <div class="panel active" id="p-math">
+    <div class="layout">
+      <div class="sidebar">
+        <h2>口算 / 竖式参数设置</h2>
+        <label>练习卷标题</label>
+        <input type="text" id="mTitle" value="小学数学每日口算打卡练习">
+        <label>年级与题型预设</label>
+        <select id="mPreset">
+          <option value="add10">一年级：10以内加减法</option>
+          <option value="add20">一年级：20以内进退位加减</option>
+          <option value="add100" selected>二年级：100以内加减法</option>
+          <option value="mul9">二年级：表内乘除法（九九口诀）</option>
+          <option value="chain">二/三年级：100以内连加连减混合</option>
+          <option value="mix3">三年级：四则混合运算（含括号）</option>
+          <option value="mul2">三/四年级：两位数乘一位/两位数</option>
+          <option value="dec">四/五年级：小数加减法计算</option>
+          <option value="vert">通用：两/三位数竖式计算（带演算框）</option>
+        </select>
+        <label>题目数量</label>
+        <select id="mCount">
+          <option value="20">20 题（适合竖式）</option>
+          <option value="30">30 题（轻松打卡）</option>
+          <option value="48" selected>48 题（推荐 4 列满页）</option>
+          <option value="60">60 题（进阶训练）</option>
+          <option value="80">80 题（学霸冲刺）</option>
+        </select>
+        <label>排版列数</label>
+        <select id="mCols">
+          <option value="2">2 列（大字不伤眼）</option>
+          <option value="3">3 列（适中推荐）</option>
+          <option value="4" selected>4 列（标准题卡）</option>
+        </select>
+        <label class="check"><input type="checkbox" id="mShowAns" checked> 附带独立「家长参考答案页」</label>
+        <button class="btn btn-gen" onclick="genMath()">🎲 换一批不重题练习卷</button>
+        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <button class="btn btn-sub" onclick="exportImages('math')">🖼️ 微信/手机生成高清 A4 图片</button>
+        <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按图片存相册，发给打印店或家用打印机直接打！</div>
+      </div>
+      <div class="preview-col"><div class="page-scaler" id="mathOut"></div></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: English -->
+  <div class="panel" id="p-eng">
+    <div class="layout">
+      <div class="sidebar">
+        <h2>英语默写 / 字帖设置</h2>
+        <label>练习单标题</label>
+        <input type="text" id="eTitle" value="小学英语单词默写与规范描红">
+        <label>选择课本词库预设（或下方自填）</label>
+        <select id="ePreset" onchange="loadEngPreset()">
+          <option value="pep3">人教PEP 三年级核心词汇（16词）</option>
+          <option value="pep4">人教PEP 四年级核心词汇（16词）</option>
+          <option value="pep5">人教PEP 五年级核心词汇（16词）</option>
+          <option value="pep6">人教PEP 六年级高频词汇（16词）</option>
+        </select>
+        <label>自定义单词列表（每行：英文 中文）</label>
+        <textarea id="eWords" rows="7"></textarea>
+        <label>生成模式</label>
+        <select id="eMode">
+          <option value="zh2en">看中文 → 写英文（默写单）</option>
+          <option value="en2zh">看英文 → 写中文（自测单）</option>
+          <option value="trace" selected>规范英语四线三格描红字帖</option>
+        </select>
+        <label class="check"><input type="checkbox" id="eShuffle"> 随机打乱单词顺序</label>
+        <label class="check"><input type="checkbox" id="eShowAns" checked> 附带独立答案核对页</label>
+        <button class="btn btn-gen" onclick="genEng()">✨ 生成英语打印单</button>
+        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <button class="btn btn-sub" onclick="exportImages('eng')">🖼️ 微信/手机生成高清 A4 图片</button>
+        <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按保存相册直接打！</div>
+      </div>
+      <div class="preview-col"><div class="page-scaler" id="engOut"></div></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Chinese -->
+  <div class="panel" id="p-cn">
+    <div class="layout">
+      <div class="sidebar">
+        <h2>汉字田字格 / 听写描红</h2>
+        <label>练习纸标题</label>
+        <input type="text" id="cTitle" value="小学生生字田字格描红练习纸">
+        <label>输入生字或词语（空格/逗号/换行分隔）</label>
+        <textarea id="cWords" rows="6">春夏秋冬 蓝天白云 认真思考 努力学习 勇敢坚强 礼貌待人 保护环境 节约用水</textarea>
+        <label>模式选择</label>
+        <select id="cMode">
+          <option value="copy" selected>1个范字 + 2个描红 + 空白临写（字帖）</option>
+          <option value="dict">空白拼音田字格（家长报听写用）</option>
+        </select>
+        <button class="btn btn-gen" onclick="genCn()">✨ 生成田字格练习纸</button>
+        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <button class="btn btn-sub" onclick="exportImages('cn')">🖼️ 微信/手机生成高清 A4 图片</button>
+        <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按保存相册直接打！</div>
+      </div>
+      <div class="preview-col"><div class="page-scaler" id="cnOut"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Export Modal (WeChat-native A4 PNG save) -->
+<div class="modal-bg" id="imgModal" onclick="if(event.target===this) closeImgModal()">
+  <div class="modal" style="max-width:620px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;">🖼️ 高清 A4 打印图已生成</h2>
+      <button class="btn btn-sub" style="width:auto;margin:0;padding:6px 12px;" onclick="closeImgModal()">关闭</button>
+    </div>
+    <p style="margin-bottom:12px;"><strong>手机/微信：</strong>长按下方图片 → 保存到相册（或发给打印店/家用打印机直接选 A4 打印）。</p>
+    <div id="imgList" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </div>
+</div>
+
+<!-- Activation Modal -->
+<div class="modal-bg" id="licModal" onclick="if(event.target===this) closeLicModal()">
+  <div class="modal">
+    <h2>🔑 学霸打印盒 · 离线激活授权</h2>
+    <p>本工具纯本地断网运行、无任何广告。复制下方「本机设备码」发给客服换取激活码，即可解锁<strong>无水印高清 A4 打印与永久无限出题</strong>。</p>
+    <div class="dev-box">
+      <code id="devCodeDisplay">XBD-0000-0000-0000</code>
+      <button class="btn btn-sub" style="width:auto;margin:0;" onclick="copyDevCode()">复制</button>
+    </div>
+    <input type="text" id="licInput" placeholder="粘贴激活码，如 XBD-P-XXXXXXXXXXXX" style="font-family:Consolas,monospace;">
+    <div class="msg" id="licMsg"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-sub" style="width:auto;" onclick="closeLicModal()">稍后再说</button>
+      <button class="btn btn-gen" style="width:auto;padding:9px 22px;" onclick="activateLicense()">立即激活</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Pure-JS SHA-256 (file:/// safe) =====
+function sha256Hex(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), lp = 'length', i, j, res = '';
+  var w = [], abl = ascii[lp] * 8;
+  var h = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
+  var pc = k[lp], ic = {};
+  for (var c = 2; pc < 64; c++) {
+    if (!ic[c]) {
+      for (i = 0; i < 313; i += c) ic[i] = c;
+      h[pc] = (mathPow(c, .5) * maxWord) | 0;
+      k[pc++] = (mathPow(c, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii[lp] % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii[lp]; i++) { j = ascii.charCodeAt(i); if (j >> 8) return ''; w[i >> 2] |= j << ((3 - i) % 4) * 8; }
+  w[w[lp]] = ((abl / maxWord) | 0); w[w[lp]] = abl;
+  for (j = 0; j < w[lp];) {
+    var ws = w.slice(j, j += 16), oh = h; h = h.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = ws[i - 15], w2 = ws[i - 2], a = h[0], e = h[4];
+      var t1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] + (ws[i] = (i < 16) ? ws[i] : (ws[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + ws[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      var t2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+      h = [(t1 + t2) | 0].concat(h); h[4] = (h[4] + t1) | 0;
+    }
+    for (i = 0; i < 8; i++) h[i] = (h[i] + oh[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (h[i] >> (j * 8)) & 255; res += ((b < 16) ? 0 : '') + b.toString(16); }
+  return res.toUpperCase();
+}
+
+const APP_SALT = 'XBD_KIDS_PRINT_SALT_V1_2026_SUHAO';
+function getDeviceCode() {
+  let code = localStorage.getItem('xbd_dev_code');
+  if (!code) {
+    const raw = (navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + Date.now() + '|' + Math.random()).replace(/[^\x00-\x7F]/g, '');
+    const h = sha256Hex(raw);
+    code = 'XBD-' + h.slice(0,4) + '-' + h.slice(4,8) + '-' + h.slice(8,12);
+    localStorage.setItem('xbd_dev_code', code);
+  }
+  return code;
+}
+function verifyKey(dev, key) {
+  key = (key || '').trim().toUpperCase();
+  if (key.startsWith('XBD-P-')) {
+    return key === ('XBD-P-' + sha256Hex(dev + '|P|' + APP_SALT).slice(0,12))
+      ? { ok: true, label: '已激活 · 全家永久版' }
+      : { ok: false, msg: '激活码与本机设备码不匹配。' };
+  }
+  const m = key.match(/^XBD-T-(\d{8})-([A-F0-9]{12})$/);
+  if (m) {
+    if (m[2] !== sha256Hex(dev + '|T|' + m[1] + '|' + APP_SALT).slice(0,12)) return { ok: false, msg: '试用码校验失败。' };
+    const today = new Date();
+    const ymd = today.getFullYear() + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0');
+    if (ymd > m[1]) return { ok: false, msg: '试用码已过期。' };
+    return { ok: true, label: '已激活 · 试用至 ' + m[1].slice(4,6)+'/'+m[1].slice(6,8) };
+  }
+  return { ok: false, msg: '格式不正确，应以 XBD-P- 或 XBD-T- 开头。' };
+}
+let licInfo = { ok: false, label: '未激活 · 点击激活' };
+function refreshLic() {
+  const dev = getDeviceCode();
+  document.getElementById('devCodeDisplay').textContent = dev;
+  const saved = localStorage.getItem('xbd_lic_key') || '';
+  if (saved) { const r = verifyKey(dev, saved); licInfo = r.ok ? r : { ok: false, label: '未激活 · 点击激活' }; }
+  const b = document.getElementById('licBadge');
+  b.textContent = licInfo.ok ? ('✓ ' + licInfo.label) : '未激活 · 点击激活';
+  b.classList.toggle('active', licInfo.ok);
+}
+function openLicModal() { document.getElementById('licModal').classList.add('open'); document.getElementById('licMsg').textContent = ''; }
+function closeLicModal() { document.getElementById('licModal').classList.remove('open'); }
+function copyDevCode() {
+  const t = getDeviceCode();
+  if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{});
+  const m = document.getElementById('licMsg'); m.className = 'msg ok'; m.textContent = '已复制设备码：' + t;
+}
+function activateLicense() {
+  const k = document.getElementById('licInput').value.trim();
+  const r = verifyKey(getDeviceCode(), k);
+  const m = document.getElementById('licMsg');
+  if (r.ok) {
+    localStorage.setItem('xbd_lic_key', k.toUpperCase());
+    refreshLic(); genMath(); genEng(); genCn();
+    m.className = 'msg ok'; m.textContent = '激活成功！水印已去除，可以无限高清打印了！';
+    setTimeout(closeLicModal, 900);
+  } else { m.className = 'msg err'; m.textContent = r.msg; }
+}
+function doPrint() {
+  if (!licInfo.ok) {
+    openLicModal();
+    const m = document.getElementById('licMsg'); m.className = 'msg err'; m.textContent = '激活后即可一键无水印 A4 高清打印（或另存 PDF）！';
+    return;
+  }
+  window.print();
+}
+function switchTab(t) {
+  ['math','eng','cn'].forEach(x => {
+    document.getElementById('t-'+x).classList.toggle('active', x === t);
+    document.getElementById('p-'+x).classList.toggle('active', x === t);
+  });
+  setTimeout(fitMobilePreview, 20);
+}
+function fitMobilePreview() {
+  const isMobile = window.innerWidth <= 900;
+  document.querySelectorAll('.page-scaler').forEach(el => {
+    if (!isMobile) {
+      el.style.transform = '';
+      el.style.marginBottom = '';
+      return;
+    }
+    const parent = el.parentElement;
+    const availW = parent ? parent.clientWidth : (window.innerWidth - 24);
+    const a4Px = 794; // 210mm at 96dpi
+    const scale = Math.min(1, availW / a4Px);
+    el.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    const rawH = el.scrollHeight || 1122;
+    el.style.marginBottom = Math.round(rawH * (scale - 1)) + 'px';
+  });
+}
+window.addEventListener('resize', fitMobilePreview);
+function wmHTML() {
+  return licInfo.ok ? '' : '<div class="wm">学霸打印盒 · 预览版</div>';
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+// ===== 1. Math Generator =====
+let lastMathData = null, lastEngData = null, lastCnData = null;
+function makeOneMath(preset) {
+  let a, b, c;
+  if (preset === 'add10') {
+    if (Math.random() < 0.5) { a = randInt(1, 9); b = randInt(1, 10 - a); return { q: `${a} + ${b} =`, a: a + b }; }
+    a = randInt(2, 10); b = randInt(1, a - 1); return { q: `${a} - ${b} =`, a: a - b };
+  }
+  if (preset === 'add20') {
+    if (Math.random() < 0.5) { a = randInt(5, 9); b = randInt(11 - a, 9); return { q: `${a} + ${b} =`, a: a + b }; }
+    a = randInt(11, 18); b = randInt((a % 10) + 1, 9); return { q: `${a} - ${b} =`, a: a - b };
+  }
+  if (preset === 'add100' || preset === 'vert') {
+    if (Math.random() < 0.5) { a = randInt(12, 79); b = randInt(11, 99 - a); return { q: `${a} + ${b} =`, a: a + b }; }
+    a = randInt(35, 98); b = randInt(12, a - 11); return { q: `${a} - ${b} =`, a: a - b };
+  }
+  if (preset === 'mul9') {
+    if (Math.random() < 0.55) { a = randInt(2, 9); b = randInt(2, 9); return { q: `${a} × ${b} =`, a: a * b }; }
+    b = randInt(2, 9); const res = randInt(2, 9); a = b * res; return { q: `${a} ÷ ${b} =`, a: res };
+  }
+  if (preset === 'chain') {
+    a = randInt(20, 65); b = randInt(10, 30); c = randInt(5, 25);
+    const s = Math.random() < 0.5 ? '+' : '-';
+    const mid = s === '+' ? a + b : a - b;
+    const s2 = mid > c ? (Math.random() < 0.5 ? '+' : '-') : '+';
+    return { q: `${a} ${s} ${b} ${s2} ${c} =`, a: s2 === '+' ? mid + c : mid - c };
+  }
+  if (preset === 'mix3') {
+    a = randInt(2, 9); b = randInt(2, 9); c = randInt(5, 30);
+    if (Math.random() < 0.5) return { q: `(${c} + ${a}) × ${b} =`, a: (c + a) * b };
+    return { q: `${c} + ${a} × ${b} =`, a: c + a * b };
+  }
+  if (preset === 'mul2') {
+    a = randInt(12, 98); b = randInt(3, 19); return { q: `${a} × ${b} =`, a: a * b };
+  }
+  if (preset === 'dec') {
+    const x = randInt(11, 89), y = randInt(11, 49);
+    if (Math.random() < 0.5) return { q: `${(x/10).toFixed(1)} + ${(y/10).toFixed(1)} =`, a: ((x+y)/10).toFixed(1) };
+    const hi = Math.max(x, y), lo = Math.min(x, y);
+    return { q: `${(hi/10).toFixed(1)} - ${(lo/10).toFixed(1)} =`, a: ((hi-lo)/10).toFixed(1) };
+  }
+  return { q: '1 + 1 =', a: 2 };
+}
+
+function genMath() {
+  const title = document.getElementById('mTitle').value.trim() || '小学数学口算练习';
+  const preset = document.getElementById('mPreset').value;
+  const count = parseInt(document.getElementById('mCount').value, 10);
+  const cols = preset === 'vert' ? Math.min(parseInt(document.getElementById('mCols').value, 10), 3) : parseInt(document.getElementById('mCols').value, 10);
+  const showAns = document.getElementById('mShowAns').checked;
+
+  const seen = new Set(), items = [];
+  let guard = 0;
+  while (items.length < count && guard < count * 20) {
+    guard++;
+    const it = makeOneMath(preset);
+    if (!seen.has(it.q)) { seen.add(it.q); items.push(it); }
+  }
+
+  const gridStyle = `grid-template-columns: repeat(${cols}, 1fr);`;
+  const bodyHTML = preset === 'vert'
+    ? items.map((it, i) => `<div class="v-item"><span class="v-idx">${i+1}.</span><div class="v-expr">${esc(it.q)}</div></div>`).join('')
+    : items.map((it, i) => `<div class="m-item"><span class="idx">${i+1}.</span><span>${esc(it.q)}</span><span class="ans-blank"></span></div>`).join('');
+
+  let html = `<div class="a4-page">${wmHTML()}
+    <div class="sheet-title">${esc(title)}</div>
+    <div class="sheet-meta"><span>班级：________</span><span>姓名：________</span><span>日期：____月____日</span><span>用时：____分____秒</span><span>得分：______</span></div>
+    <div class="math-grid" style="${gridStyle}">${bodyHTML}</div>
+    <div class="foot-tip"><span>学霸打印盒 · 每日练习纸（不重题随机版）</span><span>共 ${items.length} 题 · 第 1 页</span></div>
+  </div>`;
+
+  if (showAns) {
+    const ansBody = items.map((it, i) => `<div class="m-item"><span class="idx">${i+1}.</span><span>${esc(it.q)}</span><span class="ans-val">${esc(it.a)}</span></div>`).join('');
+    html += `<div class="a4-page">${wmHTML()}
+      <div class="sheet-title">${esc(title)}（参考答案）</div>
+      <div class="sheet-meta"><span>供家长快速核对批改使用</span><span>共 ${items.length} 题</span></div>
+      <div class="math-grid" style="grid-template-columns: repeat(4, 1fr);">${ansBody}</div>
+      <div class="foot-tip"><span>学霸打印盒 · 家长核对答案页</span><span>答对 ______ / ${items.length}</span></div>
+    </div>`;
+  }
+  document.getElementById('mathOut').innerHTML = html;
+  lastMathData = { title, preset, cols, items, showAns };
+  fitMobilePreview();
+}
+
+// ===== 2. English Word Dictation & 4-Line Copybook =====
+const ENG_PRESETS = {
+  pep3: `ruler 尺子\npencil 铅笔\neraser 橡皮\ncrayon 蜡笔\nschool 学校\nfriend 朋友\nmorning 早晨\nyellow 黄色\ngreen 绿色\norange 橙色\napple 苹果\nbanana 香蕉\nfamily 家庭\nfather 爸爸\nmother 妈妈\ntiger 老虎`,
+  pep4: `window 窗户\npicture 图画\ncomputer 电脑\nquiet 安静的\nstrong 强壮的\nbedroom 卧室\nkitchen 厨房\nchicken 鸡肉\nnoodles 面条\nparents 父母\nsunny 晴朗的\ncloudy 多云的\nlibrary 图书馆\nbreakfast 早餐\nEnglish 英语\nscarf 围巾`,
+  pep5: `strict 严厉的\npolite 有礼貌的\nhelpful 有帮助的\nclever 聪明的\nMonday 星期一\nweekend 周末\nsalad 沙拉\nhealthy 健康的\ndelicious 美味的\nforest 森林\nmountain 高山\nvillage 村庄\nbridge 桥\nseason 季节\nspring 春天\nbecause 因为`,
+  pep6: `science 科学\nmuseum 博物馆\nhospital 医院\ncinema 电影院\ntonight 今晚\ndictionary 词典\ncomic 漫画\nfactory 工厂\nworker 工人\nscientist 科学家\nhappy 开心的\nworried 担心的\nheavier 更重的\nthinner 更瘦的\nyesterday 昨天\nholiday 假期`
+};
+function loadEngPreset() {
+  document.getElementById('eWords').value = ENG_PRESETS[document.getElementById('ePreset').value] || ENG_PRESETS.pep3;
+  genEng();
+}
+function parseWordLines(raw) {
+  return raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map(line => {
+    const parts = line.split(/[\t,， ]+/);
+    const en = parts[0] || '';
+    const zh = parts.slice(1).join(' ') || '';
+    return { en, zh };
+  }).filter(x => x.en);
+}
+function genEng() {
+  const title = document.getElementById('eTitle').value.trim() || '英语单词练习单';
+  const mode = document.getElementById('eMode').value;
+  const shuffle = document.getElementById('eShuffle').checked;
+  const showAns = document.getElementById('eShowAns').checked;
+  let words = parseWordLines(document.getElementById('eWords').value);
+  if (!words.length) { words = parseWordLines(ENG_PRESETS.pep3); }
+  if (shuffle) { words = words.slice().sort(() => Math.random() - 0.5); }
+
+  let body = '';
+  if (mode === 'trace') {
+    body = words.map((w, i) => `
+      <div class="four-line-row">
+        <div class="fl-label">${i+1}. ${esc(w.zh)}</div>
+        <div class="fl-track">
+          <span class="fl-word-solid">${esc(w.en)}</span>
+          <span class="fl-word-trace">${esc(w.en)}</span>
+          <span class="fl-word-trace">${esc(w.en)}</span>
+        </div>
+      </div>`).join('');
+  } else {
+    body = '<div class="eng-list">' + words.map((w, i) => {
+      const prompt = mode === 'zh2en' ? w.zh : w.en;
+      return `<div class="eng-row"><span class="num">${i+1}.</span><span class="prompt">${esc(prompt)}</span><span class="line"></span></div>`;
+    }).join('') + '</div>';
+  }
+
+  let html = `<div class="a4-page">${wmHTML()}
+    <div class="sheet-title">${esc(title)}</div>
+    <div class="sheet-meta"><span>班级：________</span><span>姓名：________</span><span>日期：____月____日</span><span>得分：______ / ${words.length}</span></div>
+    ${body}
+    <div class="foot-tip"><span>学霸打印盒 · 标准英语四线三格 / 默写单</span><span>共 ${words.length} 词</span></div>
+  </div>`;
+
+  if (showAns && mode !== 'trace') {
+    html += `<div class="a4-page">${wmHTML()}
+      <div class="sheet-title">${esc(title)}（参考答案）</div>
+      <div class="sheet-meta"><span>家长批改对照表</span><span>共 ${words.length} 词</span></div>
+      <div class="eng-list">${words.map((w, i) => `<div class="eng-row"><span class="num">${i+1}.</span><span class="prompt" style="color:#1D4ED8;">${esc(w.en)}</span><span style="color:#DC2626;font-weight:700;">${esc(w.zh)}</span></div>`).join('')}</div>
+      <div class="foot-tip"><span>学霸打印盒 · 家长核对页</span><span>全部完成请给娃一个大拇指！</span></div>
+    </div>`;
+  }
+  document.getElementById('engOut').innerHTML = html;
+  lastEngData = { title, mode, words, showAns };
+  fitMobilePreview();
+}
+
+// ===== 3. Chinese Tianzige =====
+function genCn() {
+  const title = document.getElementById('cTitle').value.trim() || '小学生生字田字格练习纸';
+  const mode = document.getElementById('cMode').value;
+  const words = document.getElementById('cWords').value.split(/[\s,，、；;]+/).filter(Boolean).slice(0, 12);
+  let rows = '';
+  if (mode === 'copy') {
+    rows = words.map(w => {
+      const chars = Array.from(w);
+      return `<div class="tz-row">` + chars.map(ch => `
+        <div class="tz-word">
+          <div class="tz-cell"><div class="py-box"></div><div class="tz-box">${esc(ch)}</div></div>
+          <div class="tz-cell"><div class="py-box"></div><div class="tz-box trace">${esc(ch)}</div></div>
+          <div class="tz-cell"><div class="py-box"></div><div class="tz-box trace">${esc(ch)}</div></div>
+          <div class="tz-cell"><div class="py-box"></div><div class="tz-box"></div></div>
+        </div>`).join('') + `</div>`;
+    }).join('');
+  } else {
+    for (let r = 0; r < 10; r++) {
+      rows += `<div class="tz-row" style="gap:6px;margin-bottom:14px;">` +
+        Array.from({length: 12}).map(() => `<div class="tz-cell"><div class="py-box"></div><div class="tz-box"></div></div>`).join('') +
+        `</div>`;
+    }
+  }
+  document.getElementById('cnOut').innerHTML = `<div class="a4-page">${wmHTML()}
+    <div class="sheet-title">${esc(title)}</div>
+    <div class="sheet-meta"><span>班级：________</span><span>姓名：________</span><span>日期：____月____日</span><span>书写等级：☆ ☆ ☆ ☆ ☆</span></div>
+    ${rows}
+    <div class="foot-tip"><span>学霸打印盒 · 规范拼音田字格练习纸</span><span>护眼清晰 · 直接 A4 打印</span></div>
+  </div>`;
+  lastCnData = { title, mode, words };
+  fitMobilePreview();
+}
+
+// ===== 4. Pure-Canvas High-Res A4 PNG Export (WeChat/Mobile Friendly) =====
+function closeImgModal() { document.getElementById('imgModal').classList.remove('open'); }
+function makeA4Canvas() {
+  const c = document.createElement('canvas');
+  c.width = 1240; c.height = 1754; // 150 DPI A4
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, c.width, c.height);
+  return { c, ctx };
+}
+function drawSheetHeader(ctx, title, metaItems) {
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 38px "Microsoft YaHei","PingFang SC",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, 620, 118);
+  ctx.font = 'bold 21px "Microsoft YaHei","PingFang SC",sans-serif';
+  ctx.fillStyle = '#334155';
+  const step = 1080 / metaItems.length;
+  metaItems.forEach((m, i) => {
+    ctx.textAlign = i === 0 ? 'left' : (i === metaItems.length - 1 ? 'right' : 'center');
+    const x = i === 0 ? 80 : (i === metaItems.length - 1 ? 1160 : 80 + step * i + step / 2);
+    ctx.fillText(m, x, 168);
+  });
+  ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(80, 186); ctx.lineTo(1160, 186); ctx.stroke();
+}
+function drawSheetFooter(ctx, leftTxt, rightTxt) {
+  ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(80, 1656); ctx.lineTo(1160, 1656); ctx.stroke();
+  ctx.font = '18px "Microsoft YaHei","PingFang SC",sans-serif';
+  ctx.fillStyle = '#94A3B8';
+  ctx.textAlign = 'left'; ctx.fillText(leftTxt, 80, 1690);
+  ctx.textAlign = 'right'; ctx.fillText(rightTxt, 1160, 1690);
+}
+function exportImages(tab) {
+  if (!licInfo.ok) {
+    openLicModal();
+    const m = document.getElementById('licMsg');
+    m.className = 'msg err'; m.textContent = '激活后即可一键生成无水印高清 A4 打印图！';
+    return;
+  }
+  const pages = [];
+  if (tab === 'math' && lastMathData) {
+    const d = lastMathData;
+    const { c, ctx } = makeA4Canvas();
+    drawSheetHeader(ctx, d.title, ['班级：______','姓名：______','日期：__月__日','用时：__分__秒','得分：____']);
+    const cols = d.cols;
+    const rows = Math.ceil(d.items.length / cols);
+    const cellW = 1080 / cols;
+    const availH = 1410;
+    const rowH = Math.min(d.preset === 'vert' ? 190 : 88, availH / Math.max(1, rows));
+    d.items.forEach((it, i) => {
+      const r = Math.floor(i / cols), col = i % cols;
+      const x = 80 + col * cellW, y = 230 + r * rowH;
+      if (d.preset === 'vert') {
+        ctx.strokeStyle = '#CBD5E1'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+        ctx.strokeRect(x + 8, y, cellW - 16, rowH - 18); ctx.setLineDash([]);
+        ctx.fillStyle = '#94A3B8'; ctx.font = '16px sans-serif'; ctx.textAlign = 'left'; ctx.fillText((i+1)+'.', x+18, y+24);
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 28px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(it.q, x + cellW/2, y + 60);
+      } else {
+        ctx.fillStyle = '#94A3B8'; ctx.font = '17px sans-serif'; ctx.textAlign = 'left'; ctx.fillText((i+1)+'.', x+4, y+30);
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 26px "Microsoft YaHei",sans-serif'; ctx.fillText(it.q, x+42, y+32);
+        const tw = ctx.measureText(it.q).width;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x+48+tw, y+36); ctx.lineTo(Math.min(x+cellW-18, x+118+tw), y+36); ctx.stroke();
+      }
+    });
+    drawSheetFooter(ctx, '学霸打印盒 · 每日练习纸（不重题随机版）', '共 ' + d.items.length + ' 题');
+    pages.push({ label: '练习卷（第 1 页）', url: c.toDataURL('image/png') });
+    if (d.showAns) {
+      const a = makeA4Canvas();
+      drawSheetHeader(a.ctx, d.title + '（参考答案）', ['供家长核对批改使用', '共 ' + d.items.length + ' 题']);
+      const aCols = 4, aRows = Math.ceil(d.items.length / aCols), aW = 1080 / aCols, aH = Math.min(72, 1410 / Math.max(1, aRows));
+      d.items.forEach((it, i) => {
+        const r = Math.floor(i / aCols), col = i % aCols, x = 80 + col * aW, y = 230 + r * aH;
+        a.ctx.fillStyle = '#94A3B8'; a.ctx.font = '17px sans-serif'; a.ctx.textAlign = 'left'; a.ctx.fillText((i+1)+'.', x+4, y+28);
+        a.ctx.fillStyle = '#1E293B'; a.ctx.font = 'bold 23px "Microsoft YaHei",sans-serif'; a.ctx.fillText(it.q, x+42, y+28);
+        const tw = a.ctx.measureText(it.q).width;
+        a.ctx.fillStyle = '#DC2626'; a.ctx.font = 'bold 24px "Microsoft YaHei",sans-serif'; a.ctx.fillText(String(it.a), x+50+tw, y+28);
+      });
+      drawSheetFooter(a.ctx, '学霸打印盒 · 家长答案页', '答对 _____ / ' + d.items.length);
+      pages.push({ label: '参考答案页', url: a.c.toDataURL('image/png') });
+    }
+  } else if (tab === 'eng' && lastEngData) {
+    const d = lastEngData;
+    const { c, ctx } = makeA4Canvas();
+    drawSheetHeader(ctx, d.title, ['班级：______','姓名：______','日期：__月__日','得分：___ / ' + d.words.length]);
+    if (d.mode === 'trace') {
+      const rowH = Math.min(84, 1400 / Math.max(1, d.words.length));
+      d.words.forEach((w, i) => {
+        const y = 225 + i * rowH;
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 22px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText((i+1) + '. ' + w.zh, 250, y + 38);
+        const lx = 276, lw = 884, lh = 52;
+        ['#93C5FD','#FCA5A5','#DC2626','#93C5FD'].forEach((col, li) => {
+          ctx.strokeStyle = col; ctx.lineWidth = li === 2 ? 2.5 : 1.8;
+          ctx.beginPath(); ctx.moveTo(lx, y + li * (lh/3)); ctx.lineTo(lx + lw, y + li * (lh/3)); ctx.stroke();
+        });
+        ctx.font = 'bold 34px "Comic Sans MS","Trebuchet MS",sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A'; ctx.fillText(w.en, lx + 20, y + 34);
+        ctx.fillStyle = '#CBD5E1'; ctx.fillText(w.en, lx + 300, y + 34);
+        ctx.fillText(w.en, lx + 580, y + 34);
+      });
+    } else {
+      const eCols = 2, eRows = Math.ceil(d.words.length / 2), eW = 540, eH = Math.min(92, 1400 / Math.max(1, eRows));
+      d.words.forEach((w, i) => {
+        const r = Math.floor(i / 2), col = i % 2, x = 80 + col * eW, y = 230 + r * eH;
+        const prompt = d.mode === 'zh2en' ? w.zh : w.en;
+        ctx.fillStyle = '#94A3B8'; ctx.font = '18px sans-serif'; ctx.textAlign = 'left'; ctx.fillText((i+1)+'.', x+6, y+34);
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 25px "Microsoft YaHei",sans-serif'; ctx.fillText(prompt, x+46, y+34);
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x+230, y+40); ctx.lineTo(x+eW-32, y+40); ctx.stroke();
+      });
+    }
+    drawSheetFooter(ctx, '学霸打印盒 · 英语单词默写与四线三格字帖', '共 ' + d.words.length + ' 词');
+    pages.push({ label: '英语练习页', url: c.toDataURL('image/png') });
+    if (d.showAns && d.mode !== 'trace') {
+      const a = makeA4Canvas();
+      drawSheetHeader(a.ctx, d.title + '（参考答案）', ['家长批改对照表', '共 ' + d.words.length + ' 词']);
+      const eH = Math.min(86, 1400 / Math.max(1, Math.ceil(d.words.length / 2)));
+      d.words.forEach((w, i) => {
+        const r = Math.floor(i / 2), col = i % 2, x = 80 + col * 540, y = 230 + r * eH;
+        a.ctx.fillStyle = '#94A3B8'; a.ctx.font = '18px sans-serif'; a.ctx.textAlign = 'left'; a.ctx.fillText((i+1)+'.', x+6, y+32);
+        a.ctx.fillStyle = '#1D4ED8'; a.ctx.font = 'bold 25px "Microsoft YaHei",sans-serif'; a.ctx.fillText(w.en, x+46, y+32);
+        a.ctx.fillStyle = '#DC2626'; a.ctx.font = 'bold 24px "Microsoft YaHei",sans-serif'; a.ctx.fillText(w.zh, x+280, y+32);
+      });
+      drawSheetFooter(a.ctx, '学霸打印盒 · 家长核对页', '共 ' + d.words.length + ' 词');
+      pages.push({ label: '英语答案页', url: a.c.toDataURL('image/png') });
+    }
+  } else if (tab === 'cn' && lastCnData) {
+    const d = lastCnData;
+    const { c, ctx } = makeA4Canvas();
+    drawSheetHeader(ctx, d.title, ['班级：______','姓名：______','日期：__月__日','等级：☆☆☆☆☆']);
+    const drawCell = (x, y, size, ch, trace) => {
+      ctx.fillStyle = '#F0FDF4'; ctx.fillRect(x, y, size, 30);
+      ctx.strokeStyle = '#86EFAC'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, size, 30);
+      const gy = y + 30;
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, gy, size, size);
+      ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2; ctx.strokeRect(x, gy, size, size);
+      ctx.strokeStyle = 'rgba(239,68,68,0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(x+size/2, gy); ctx.lineTo(x+size/2, gy+size); ctx.moveTo(x, gy+size/2); ctx.lineTo(x+size, gy+size/2); ctx.stroke();
+      ctx.setLineDash([]);
+      if (ch) {
+        ctx.fillStyle = trace ? '#CBD5E1' : '#0F172A';
+        ctx.font = Math.round(size * 0.68) + 'px "KaiTi","STKaiti","Microsoft YaHei",serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ch, x + size/2, gy + size/2 + 2);
+        ctx.textBaseline = 'alphabetic';
+      }
+    };
+    if (d.mode === 'copy') {
+      let curY = 225;
+      d.words.slice(0, 10).forEach(w => {
+        const chars = Array.from(w);
+        let curX = 80;
+        chars.forEach(ch => {
+          if (curX + 340 > 1180) { curX = 80; curY += 126; }
+          drawCell(curX, curY, 76, ch, false);
+          drawCell(curX+80, curY, 76, ch, true);
+          drawCell(curX+160, curY, 76, ch, true);
+          drawCell(curX+240, curY, 76, '', false);
+          curX += 344;
+        });
+        curY += 128;
+      });
+    } else {
+      for (let r = 0; r < 10; r++) {
+        for (let col = 0; col < 12; col++) {
+          drawCell(80 + col * 90, 225 + r * 136, 78, '', false);
+        }
+      }
+    }
+    drawSheetFooter(ctx, '学霸打印盒 · 规范拼音田字格练习纸', '护眼清晰 · 直接 A4 打印');
+    pages.push({ label: '田字格练习页', url: c.toDataURL('image/png') });
+  }
+  const list = document.getElementById('imgList');
+  list.innerHTML = pages.map(p => `<div style="border:1.5px solid #E2E8F0;border-radius:12px;padding:10px;background:#F8FAFC;">
+    <div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;">${esc(p.label)}（长按图片保存相册）</div>
+    <img src="${p.url}" style="width:100%;border:1px solid #CBD5E1;border-radius:6px;display:block;">
+  </div>`).join('');
+  document.getElementById('imgModal').classList.add('open');
+}
+
+// Init
+refreshLic();
+loadEngPreset();
+genMath();
+genCn();
+const qp = new URLSearchParams(location.search);
+if (qp.get('tab')) switchTab(qp.get('tab'));
+</script>
+</body>
+</html>
