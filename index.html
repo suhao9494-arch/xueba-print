@@ -201,6 +201,7 @@
   @media print {
     @page { size: A4; margin: 0; }
     body { background: #fff !important; }
+    body.trial-clean-print .wm { display: none !important; }
     header, .tabs, .sidebar, .modal-bg, .mobile-tip { display: none !important; }
     .wrap { max-width: none; margin: 0; padding: 0; }
     .layout { display: block; }
@@ -216,13 +217,13 @@
   <div class="brand">
     <div class="logo">学</div>
     <div>
-      <h1>学霸打印盒 v1.0 · 小学每日练习一键出卷</h1>
+      <h1>学霸打印盒 v1.2 · 小学每日练习一键出卷</h1>
       <p>口算/竖式无限出题 ＋ 英语单词默写与四线三格字帖 ＋ 拼音田字格听写单</p>
     </div>
   </div>
   <div class="h-right">
-    <div class="safe-pill">👀 护眼纸质打印 · 无广告永久离线</div>
-    <button id="licBadge" class="lic-btn" onclick="openLicModal()">未激活 · 点击激活</button>
+    <div class="safe-pill">👀 护眼纸质打印 · 免费体验2次高清出卷</div>
+    <button id="licBadge" class="lic-btn" onclick="openLicModal()">🎁 免费体验剩余 2 次 · 点击激活</button>
   </div>
 </header>
 
@@ -348,8 +349,8 @@
 <!-- Activation Modal -->
 <div class="modal-bg" id="licModal" onclick="if(event.target===this) closeLicModal()">
   <div class="modal">
-    <h2>🔑 学霸打印盒 · 离线激活授权</h2>
-    <p>本工具纯本地断网运行、无任何广告。复制下方「本机设备码」发给客服换取激活码，即可解锁<strong>无水印高清 A4 打印与永久无限出题</strong>。</p>
+    <h2>🔑 学霸打印盒 · 激活永久无限版</h2>
+    <p>本工具纯本地运行、零广告不伤眼。<strong>每位新用户可免激活免费导出/打印 2 次高清 A4 练习卷</strong>；复制下方「本机设备码」发给分享给您的老师/朋友或店铺客服换取激活码，即可解锁<strong>永久无水印无限出题打印（支持登记手机+电脑 2 台设备）</strong>。</p>
     <div class="dev-box">
       <code id="devCodeDisplay">XBD-0000-0000-0000</code>
       <button class="btn btn-sub" style="width:auto;margin:0;" onclick="copyDevCode()">复制</button>
@@ -424,6 +425,21 @@ function verifyKey(dev, key) {
   }
   return { ok: false, msg: '格式不正确，应以 XBD-P- 或 XBD-T- 开头。' };
 }
+const FREE_TRIAL_LIMIT = 2;
+function getFreeUsed() {
+  const n = parseInt(localStorage.getItem('xbd_free_used') || '0', 10);
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+function getFreeLeft() {
+  return Math.max(0, FREE_TRIAL_LIMIT - getFreeUsed());
+}
+function consumeFreeTrial() {
+  const used = getFreeUsed() + 1;
+  localStorage.setItem('xbd_free_used', String(used));
+  refreshLic();
+  return Math.max(0, FREE_TRIAL_LIMIT - used);
+}
+
 let licInfo = { ok: false, label: '未激活 · 点击激活' };
 function refreshLic() {
   const dev = getDeviceCode();
@@ -431,7 +447,12 @@ function refreshLic() {
   const saved = localStorage.getItem('xbd_lic_key') || '';
   if (saved) { const r = verifyKey(dev, saved); licInfo = r.ok ? r : { ok: false, label: '未激活 · 点击激活' }; }
   const b = document.getElementById('licBadge');
-  b.textContent = licInfo.ok ? ('✓ ' + licInfo.label) : '未激活 · 点击激活';
+  if (licInfo.ok) {
+    b.textContent = '✓ ' + licInfo.label;
+  } else {
+    const left = getFreeLeft();
+    b.textContent = left > 0 ? ('🎁 免费体验剩 ' + left + ' 次 · 激活永久版') : '🔒 体验已满 · 点击激活永久版';
+  }
   b.classList.toggle('active', licInfo.ok);
 }
 function openLicModal() { document.getElementById('licModal').classList.add('open'); document.getElementById('licMsg').textContent = ''; }
@@ -439,7 +460,7 @@ function closeLicModal() { document.getElementById('licModal').classList.remove(
 function copyDevCode() {
   const t = getDeviceCode();
   if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{});
-  const m = document.getElementById('licMsg'); m.className = 'msg ok'; m.textContent = '已复制设备码：' + t;
+  const m = document.getElementById('licMsg'); m.className = 'msg ok'; m.textContent = '已复制设备码：' + t + '（发给推荐人或客服换取激活码）';
 }
 function activateLicense() {
   const k = document.getElementById('licInput').value.trim();
@@ -454,8 +475,22 @@ function activateLicense() {
 }
 function doPrint() {
   if (!licInfo.ok) {
-    openLicModal();
-    const m = document.getElementById('licMsg'); m.className = 'msg err'; m.textContent = '激活后即可一键无水印 A4 高清打印（或另存 PDF）！';
+    if (getFreeLeft() <= 0) {
+      openLicModal();
+      const m = document.getElementById('licMsg');
+      m.className = 'msg err';
+      m.textContent = '🎁 2 次免费高清打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限打印！';
+      return;
+    }
+    consumeFreeTrial();
+    document.body.classList.add('trial-clean-print');
+    const cleanup = () => {
+      document.body.classList.remove('trial-clean-print');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+    setTimeout(cleanup, 1500);
     return;
   }
   window.print();
@@ -711,11 +746,17 @@ function drawSheetFooter(ctx, leftTxt, rightTxt) {
   ctx.textAlign = 'right'; ctx.fillText(rightTxt, 1160, 1690);
 }
 function exportImages(tab) {
+  let trialBanner = '';
   if (!licInfo.ok) {
-    openLicModal();
-    const m = document.getElementById('licMsg');
-    m.className = 'msg err'; m.textContent = '激活后即可一键生成无水印高清 A4 打印图！';
-    return;
+    if (getFreeLeft() <= 0) {
+      openLicModal();
+      const m = document.getElementById('licMsg');
+      m.className = 'msg err';
+      m.textContent = '🎁 2 次免费高清存图打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限版！';
+      return;
+    }
+    const rem = consumeFreeTrial();
+    trialBanner = `<div style="background:#ECFDF5;border:1.5px solid #6EE7B7;color:#065F46;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;">🎁 已使用 1 次免费高清体验（剩余 ${rem} 次）！长按下方图片保存相册即可直接打印；觉得好用可点右上角解锁永久无限版～</div>`;
   }
   const pages = [];
   if (tab === 'math' && lastMathData) {
@@ -853,7 +894,7 @@ function exportImages(tab) {
     pages.push({ label: '田字格练习页', url: c.toDataURL('image/png') });
   }
   const list = document.getElementById('imgList');
-  list.innerHTML = pages.map(p => `<div style="border:1.5px solid #E2E8F0;border-radius:12px;padding:10px;background:#F8FAFC;">
+  list.innerHTML = trialBanner + pages.map(p => `<div style="border:1.5px solid #E2E8F0;border-radius:12px;padding:10px;background:#F8FAFC;">
     <div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;">${esc(p.label)}（长按图片保存相册）</div>
     <img src="${p.url}" style="width:100%;border:1px solid #CBD5E1;border-radius:6px;display:block;">
   </div>`).join('');
