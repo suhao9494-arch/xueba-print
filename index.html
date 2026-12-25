@@ -210,15 +210,17 @@
   <div class="brand">
     <div class="logo">学</div>
     <div>
-      <h1>学霸打印盒 v1.4 · 小学每日练习一键出卷</h1>
+      <h1>学霸打印盒 v1.5 · 小学每日练习一键出卷</h1>
       <p>口算/竖式无限出题 ＋ 英语单词默写与四线三格字帖 ＋ 拼音田字格听写单</p>
     </div>
   </div>
   <div class="h-right">
     <div class="safe-pill">👀 护眼纸质打印 · 出题预览永久免费 · 送2套免费打印</div>
+    <button id="syncPcBtn" class="lic-btn" style="display:none;background:#EFF6FF;color:#1D4ED8;border:1.5px solid #93C5FD;" onclick="openSyncModal()">💻 同步到电脑</button>
     <button id="licBadge" class="lic-btn" onclick="openLicModal()">🎁 免费打印/存图剩 2 套 · 激活永久版</button>
   </div>
 </header>
+<div id="syncBanner" style="display:none;max-width:1360px;margin:12px auto 0;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:700;align-items:center;justify-content:space-between;gap:12px;"></div>
 
 <div class="wrap">
   <div class="tabs">
@@ -343,7 +345,7 @@
 <div class="modal-bg" id="licModal" onclick="if(event.target===this) closeLicModal()">
   <div class="modal">
     <h2>🔑 学霸打印盒 · 激活永久无限版</h2>
-    <p>本工具纯本地运行、零广告不伤眼。<strong>换题和调参数预览永久免费；每位新用户赠送 2 套免费无水印高清 A4 打印/存图额度（同一套卷子重复保存不扣次）</strong>。复制下方「本机设备码」发给推荐人或店铺客服换取激活码，即可解锁<strong>永久无限出题打印（支持登记手机+电脑 2 台设备）</strong>。</p>
+    <p>本工具纯本地运行、零广告不伤眼。<strong>换题和调参数预览永久免费；每位新用户赠送 2 套免费无水印高清 A4 打印/存图额度（同一套卷子重复保存不扣次）</strong>。复制下方「本机设备码」发给推荐人或店铺客服换取激活码，即可解锁<strong>永久无限出题打印（激活后随时可点顶部「💻 同步到电脑」一键同步至电脑端）</strong>。</p>
     <div class="dev-box">
       <code id="devCodeDisplay">XBD-0000-0000-0000</code>
       <button class="btn btn-sub" style="width:auto;margin:0;" onclick="copyDevCode()">复制</button>
@@ -353,6 +355,30 @@
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn btn-sub" style="width:auto;" onclick="closeLicModal()">稍后再说</button>
       <button class="btn btn-gen" style="width:auto;padding:9px 22px;" onclick="activateLicense()">立即激活</button>
+    </div>
+  </div>
+</div>
+
+<!-- PC Sync Modal (On-demand 5-minute link) -->
+<div class="modal-bg" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal" style="max-width:500px;">
+    <h2 style="color:#1D4ED8;">💻 一键同步到家里电脑（免再发码）</h2>
+    <p>不管什么时候，<strong>等您坐到电脑前再点下方按钮</strong>！从点击生成的这一秒起 <strong>5 分钟内</strong>，把专属同步链接发给微信「文件传输助手」，在电脑浏览器点开即可自动完成永久激活，无需再找客服发第二个码！</p>
+    <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;font-weight:700;margin-bottom:12px;">
+      剩余可生成同步次数：<span id="syncRemainText">3 / 3</span> 次（家里电脑 / 公司电脑 / 换机通用）
+    </div>
+    <button class="btn" id="genSyncBtn" style="background:#2563EB;color:#fff;margin-top:0;" onclick="generateSyncLink()">🔗 立即生成电脑同步链接（此刻起 5 分钟内有效）</button>
+    <div id="syncResultBox" style="display:none;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px;">
+        <span style="color:#065F46;">✅ 已生成专属同步链接</span>
+        <span id="syncCountdown" style="color:#DC2626;font-family:Consolas,monospace;">有效倒计时 05:00</span>
+      </div>
+      <input type="text" id="syncLinkInput" readonly style="font-size:12.5px;font-family:Consolas,monospace;background:#F8FAFC;color:#0F172A;" onclick="this.select()">
+      <button class="btn btn-print" style="margin-top:8px;" onclick="copySyncLink()">📋 一键复制（发给微信文件传输助手）</button>
+    </div>
+    <div class="msg" id="syncMsg"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-sub" style="width:auto;" onclick="closeSyncModal()">关闭</button>
     </div>
   </div>
 </div>
@@ -405,7 +431,7 @@ function verifyKey(dev, key) {
   key = (key || '').trim().toUpperCase();
   if (key.startsWith('XBD-P-')) {
     return key === ('XBD-P-' + sha256Hex(dev + '|P|' + APP_SALT).slice(0,12))
-      ? { ok: true, label: '已激活 · 全家永久版' }
+      ? { ok: true, type: 'P', label: '已激活 · 全家永久版' }
       : { ok: false, msg: '激活码与本机设备码不匹配。' };
   }
   const m = key.match(/^XBD-T-(\d{8})-([A-F0-9]{12})$/);
@@ -414,7 +440,7 @@ function verifyKey(dev, key) {
     const today = new Date();
     const ymd = today.getFullYear() + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0');
     if (ymd > m[1]) return { ok: false, msg: '试用码已过期。' };
-    return { ok: true, label: '已激活 · 试用至 ' + m[1].slice(4,6)+'/'+m[1].slice(6,8) };
+    return { ok: true, type: 'T', label: '已激活 · 试用至 ' + m[1].slice(4,6)+'/'+m[1].slice(6,8) };
   }
   return { ok: false, msg: '格式不正确，应以 XBD-P- 或 XBD-T- 开头。' };
 }
@@ -448,6 +474,136 @@ function tryConsumeSheetTrial(sheetId) {
   return { allowed: true, newlyConsumed: true, alreadyCounted: false, left: Math.max(0, FREE_TRIAL_LIMIT - used.length) };
 }
 
+const SYNC_MAX_GEN = 3;
+const SYNC_WINDOW_SEC = 300;
+let syncTimerId = null;
+
+function getSyncGenCount() {
+  const n = parseInt(localStorage.getItem('xbd_sync_gen_count') || '0', 10);
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+function showSyncBanner(kind, text) {
+  const el = document.getElementById('syncBanner');
+  if (!el) return;
+  const isOk = kind === 'ok';
+  el.style.display = 'flex';
+  el.style.background = isOk ? '#ECFDF5' : '#FFF7ED';
+  el.style.border = isOk ? '1.5px solid #6EE7B7' : '1.5px solid #FDBA74';
+  el.style.color = isOk ? '#065F46' : '#9A3412';
+  el.innerHTML = '<span>' + esc(text) + '</span><button onclick="document.getElementById(\'syncBanner\').style.display=\'none\'" style="border:none;background:transparent;color:inherit;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;">×</button>';
+}
+function handleIncomingSync() {
+  const params = new URLSearchParams(location.search);
+  const raw = params.get('sync');
+  if (!raw) return;
+  // Clean ?sync= from URL immediately so history/refresh won't leak it
+  params.delete('sync');
+  const qs = params.toString();
+  const cleanUrl = location.pathname + (qs ? '?' + qs : '') + location.hash;
+  try { history.replaceState(null, '', cleanUrl); } catch (e) {}
+
+  const m = raw.trim().toUpperCase().match(/^(\d{10})-([A-F0-9]{10})$/);
+  if (!m) {
+    showSyncBanner('warn', '同步链接格式无效，请从已激活的手机端重新生成。');
+    return;
+  }
+  const ts = parseInt(m[1], 10);
+  const sig = m[2];
+  const expected = sha256Hex('SYNC|' + ts + '|' + APP_SALT).slice(0, 10);
+  if (sig !== expected) {
+    showSyncBanner('warn', '同步链接校验未通过，请从已激活的手机端重新生成。');
+    return;
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const diff = nowSec - ts;
+  if (diff > SYNC_WINDOW_SEC) {
+    showSyncBanner('warn', '⏱️ 该电脑同步链接已超过 5 分钟有效期。请打开已激活的手机端，重新点顶部「💻 同步到电脑」生成新链接并在 5 分钟内打开即可！');
+    return;
+  }
+  if (diff < -120) {
+    showSyncBanner('warn', '检测到设备时间偏差较大，请校准手机/电脑系统时间后重试。');
+    return;
+  }
+  const dev = getDeviceCode();
+  const existing = localStorage.getItem('xbd_lic_key') || '';
+  if (existing && verifyKey(dev, existing).type === 'P') {
+    showSyncBanner('ok', '✓ 本台电脑已处于永久激活状态，无需重复同步～');
+    return;
+  }
+  const permKey = 'XBD-P-' + sha256Hex(dev + '|P|' + APP_SALT).slice(0, 12);
+  localStorage.setItem('xbd_lic_key', permKey);
+  localStorage.setItem('xbd_is_synced_child', '1');
+  showSyncBanner('ok', '🎉 已从手机自动同步永久版授权！本台电脑现已永久解锁，无需再找客服发码～');
+}
+function openSyncModal() {
+  const left = Math.max(0, SYNC_MAX_GEN - getSyncGenCount());
+  document.getElementById('syncRemainText').textContent = left + ' / ' + SYNC_MAX_GEN;
+  const btn = document.getElementById('genSyncBtn');
+  btn.disabled = left <= 0;
+  btn.style.opacity = left <= 0 ? '0.5' : '1';
+  document.getElementById('syncMsg').className = 'msg';
+  document.getElementById('syncMsg').textContent = left <= 0 ? '3 次同步额度已用完，如需换新电脑请联系客服协助处理。' : '';
+  document.getElementById('syncModal').classList.add('open');
+}
+function closeSyncModal() {
+  document.getElementById('syncModal').classList.remove('open');
+}
+function generateSyncLink() {
+  if (!licInfo.ok || licInfo.type !== 'P') return;
+  const used = getSyncGenCount();
+  if (used >= SYNC_MAX_GEN) {
+    openSyncModal();
+    return;
+  }
+  const ts = Math.floor(Date.now() / 1000);
+  const sig = sha256Hex('SYNC|' + ts + '|' + APP_SALT).slice(0, 10);
+  const baseUrl = (location.protocol === 'file:' || !location.origin || location.origin === 'null')
+    ? 'https://xueba-box.github.io/'
+    : (location.origin + location.pathname);
+  const link = baseUrl + '?sync=' + ts + '-' + sig;
+  localStorage.setItem('xbd_sync_gen_count', String(used + 1));
+  const left = Math.max(0, SYNC_MAX_GEN - (used + 1));
+  document.getElementById('syncRemainText').textContent = left + ' / ' + SYNC_MAX_GEN;
+  if (left <= 0) {
+    const btn = document.getElementById('genSyncBtn');
+    btn.disabled = true; btn.style.opacity = '0.5';
+  }
+  document.getElementById('syncLinkInput').value = link;
+  document.getElementById('syncResultBox').style.display = 'block';
+  document.getElementById('syncMsg').className = 'msg ok';
+  document.getElementById('syncMsg').textContent = '已开始 5 分钟倒计时！请发到微信「文件传输助手」，在电脑上直接点开即可自动激活。';
+
+  if (syncTimerId) clearInterval(syncTimerId);
+  const expireAt = ts + SYNC_WINDOW_SEC;
+  const tick = () => {
+    const rem = Math.max(0, expireAt - Math.floor(Date.now() / 1000));
+    const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+    const ss = String(rem % 60).padStart(2, '0');
+    const el = document.getElementById('syncCountdown');
+    if (el) el.textContent = rem > 0 ? ('有效倒计时 ' + mm + ':' + ss) : '已过期（请重新生成）';
+    if (rem <= 0 && syncTimerId) { clearInterval(syncTimerId); syncTimerId = null; }
+  };
+  tick();
+  syncTimerId = setInterval(tick, 1000);
+}
+function copySyncLink() {
+  const inp = document.getElementById('syncLinkInput');
+  const txt = inp.value;
+  if (!txt) return;
+  let copied = false;
+  try {
+    inp.focus(); inp.select(); inp.setSelectionRange(0, txt.length);
+    copied = document.execCommand('copy');
+  } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(()=>{});
+    copied = true;
+  }
+  const m = document.getElementById('syncMsg');
+  m.className = 'msg ok';
+  m.textContent = copied ? '✓ 已复制！快去微信「文件传输助手」粘贴发给电脑端打开吧～' : '请长按上方链接框全选复制，发给微信「文件传输助手」。';
+}
+
 let licInfo = { ok: false, label: '未激活 · 点击激活' };
 function refreshLic() {
   const dev = getDeviceCode();
@@ -462,6 +618,11 @@ function refreshLic() {
     b.textContent = left > 0 ? ('🎁 免费打印/存图剩 ' + left + ' 套 · 激活永久版') : '🔒 2套免费打印已用完 · 激活永久版';
   }
   b.classList.toggle('active', licInfo.ok);
+  const syncBtn = document.getElementById('syncPcBtn');
+  if (syncBtn) {
+    const isMasterPerm = licInfo.ok && licInfo.type === 'P' && localStorage.getItem('xbd_is_synced_child') !== '1';
+    syncBtn.style.display = isMasterPerm ? 'inline-block' : 'none';
+  }
 }
 function openLicModal() { document.getElementById('licModal').classList.add('open'); document.getElementById('licMsg').textContent = ''; }
 function closeLicModal() { document.getElementById('licModal').classList.remove('open'); }
@@ -1143,6 +1304,7 @@ if (isWeChat) {
     el.style.padding = '12px';
   });
 }
+handleIncomingSync();
 refreshLic();
 loadEngPreset();
 genMath();
