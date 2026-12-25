@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>学霸打印盒 · 小学口算/单词默写/四线三格字帖/田字格一键出卷神器</title>
+<title>学霸打印盒 · 小学口算与英语四线三格字帖</title>
+<meta name="description" content="免费试打2套高清A4卷！1-6年级口算带答案、人教版标准英语四线三格字帖、语文田字格，零广告护眼打印">
+<meta property="og:title" content="学霸打印盒 · 小学口算与英语四线三格字帖">
+<meta property="og:description" content="免费试打2套高清A4卷！1-6年级口算带答案、人教版标准英语四线三格字帖、语文田字格">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EA580C'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Microsoft YaHei,sans-serif' font-weight='900' fill='%23ffffff' text-anchor='middle'%3E学%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --primary: #EA580C;
@@ -109,21 +113,10 @@
   .eng-row .prompt { font-weight: 800; color: #0F172A; min-width: 96px; }
   .eng-row .line { flex: 1; border-bottom: 1.5px solid #334155; height: 24px; }
 
-  .four-line-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-  .fl-label { width: 110px; font-size: 13px; color: #475569; font-weight: 700; text-align: right; flex-shrink: 0; }
-  .fl-track {
-    flex: 1; height: 42px; position: relative;
-    background:
-      linear-gradient(#93C5FD, #93C5FD) 0 0 / 100% 1px no-repeat,
-      linear-gradient(#FCA5A5, #FCA5A5) 0 14px / 100% 1px no-repeat,
-      linear-gradient(#DC2626, #DC2626) 0 28px / 100% 1px no-repeat,
-      linear-gradient(#93C5FD, #93C5FD) 0 41px / 100% 1px no-repeat;
-    display: flex; align-items: center; padding: 0 10px; gap: 28px;
-    font-family: "Comic Sans MS", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
-    font-size: 26px; letter-spacing: 1px; line-height: 1;
-  }
-  .fl-word-solid { color: #0F172A; font-weight: 700; margin-top: -10px; }
-  .fl-word-trace { color: #CBD5E1; font-weight: 700; margin-top: -10px; }
+  .four-line-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .fl-label { width: 106px; font-size: 13px; color: #475569; font-weight: 700; text-align: right; flex-shrink: 0; }
+  .fl-svg-wrap { flex: 1; min-width: 0; }
+  .fl-svg-wrap svg { display: block; width: 100%; height: auto; }
 
   /* Chinese Tianzige + Pinyin */
   .tz-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -217,7 +210,7 @@
   <div class="brand">
     <div class="logo">学</div>
     <div>
-      <h1>学霸打印盒 v1.3 · 小学每日练习一键出卷</h1>
+      <h1>学霸打印盒 v1.4 · 小学每日练习一键出卷</h1>
       <p>口算/竖式无限出题 ＋ 英语单词默写与四线三格字帖 ＋ 拼音田字格听写单</p>
     </div>
   </div>
@@ -673,6 +666,183 @@ function genEng() {
   renderEngPreview();
 }
 
+// ===== Standard Chinese Mainland 4-Line 3-Space English Handwritten Copybook Engine =====
+// Lines at y = 0 (top blue), 10 (mid-top dashed pink), 20 (red baseline), 30 (bottom blue).
+// Stroke width = 1.65 (half = 0.825): outer edges align exactly to y = 0 / 10 / 20 / 30.
+const ENG_GLYPHS = {
+  'A': { w: 13.0, d: 'M 0.9,19.15 L 6.5,0.95 L 12.1,19.15 M 2.9,13.1 L 10.1,13.1' },
+  'B': { w: 11.8, d: 'M 1.6,0.85 L 1.6,19.15 M 1.6,0.85 L 5.8,0.85 C 10.0,0.85 10.0,9.5 5.6,9.5 L 1.6,9.5 M 5.6,9.5 C 10.6,9.5 10.6,19.15 5.8,19.15 L 1.6,19.15' },
+  'C': { w: 11.2, d: 'M 10.2,4.2 C 9.2,1.6 7.4,0.85 5.8,0.85 C 2.4,0.85 0.9,4.7 0.9,10.0 C 0.9,15.3 2.5,19.15 5.9,19.15 C 7.7,19.15 9.4,18.2 10.3,15.8' },
+  'D': { w: 12.2, d: 'M 1.6,0.85 L 1.6,19.15 M 1.6,0.85 L 5.0,0.85 C 9.6,0.85 11.2,4.4 11.2,10.0 C 11.2,15.6 9.6,19.15 5.0,19.15 L 1.6,19.15' },
+  'E': { w: 10.6, d: 'M 9.6,0.85 L 1.6,0.85 L 1.6,19.15 L 9.8,19.15 M 1.6,9.5 L 8.2,9.5' },
+  'F': { w: 10.2, d: 'M 9.4,0.85 L 1.6,0.85 L 1.6,19.15 M 1.6,9.6 L 8.0,9.6' },
+  'G': { w: 12.2, d: 'M 10.5,4.1 C 9.5,1.6 7.7,0.85 6.0,0.85 C 2.5,0.85 0.9,4.7 0.9,10.0 C 0.9,15.3 2.5,19.15 6.1,19.15 C 8.6,19.15 10.7,17.4 10.7,13.8 L 10.7,10.0 L 6.5,10.0' },
+  'H': { w: 12.0, d: 'M 1.6,0.85 L 1.6,19.15 M 10.4,0.85 L 10.4,19.15 M 1.6,9.5 L 10.4,9.5' },
+  'I': { w: 7.4,  d: 'M 1.2,0.85 L 6.2,0.85 M 3.7,0.85 L 3.7,19.15 M 1.2,19.15 L 6.2,19.15' },
+  'J': { w: 9.8,  d: 'M 2.4,0.85 L 8.6,0.85 M 7.1,0.85 L 7.1,13.8 C 7.1,17.4 5.4,19.15 3.3,19.15 C 1.8,19.15 0.9,18.2 0.8,16.5' },
+  'K': { w: 11.4, d: 'M 1.6,0.85 L 1.6,19.15 M 10.2,0.85 L 1.8,10.9 M 4.2,8.5 L 10.5,19.15' },
+  'L': { w: 9.8,  d: 'M 1.6,0.85 L 1.6,19.15 L 9.0,19.15' },
+  'M': { w: 14.8, d: 'M 1.4,19.15 L 1.4,0.95 L 7.4,15.6 L 13.4,0.95 L 13.4,19.15' },
+  'N': { w: 12.2, d: 'M 1.5,19.15 L 1.5,0.95 L 10.7,19.05 L 10.7,0.85' },
+  'O': { w: 12.4, d: 'M 6.2,0.85 C 2.6,0.85 0.9,4.7 0.9,10.0 C 0.9,15.3 2.6,19.15 6.2,19.15 C 9.8,19.15 11.5,15.3 11.5,10.0 C 11.5,4.7 9.8,0.85 6.2,0.85 Z' },
+  'P': { w: 11.2, d: 'M 1.6,19.15 L 1.6,0.85 L 5.8,0.85 C 9.2,0.85 10.4,2.8 10.4,5.7 C 10.4,8.6 9.1,10.5 5.8,10.5 L 1.6,10.5' },
+  'Q': { w: 12.6, d: 'M 6.2,0.85 C 2.6,0.85 0.9,4.7 0.9,10.0 C 0.9,15.3 2.6,19.15 6.2,19.15 C 9.8,19.15 11.5,15.3 11.5,10.0 C 11.5,4.7 9.8,0.85 6.2,0.85 Z M 6.8,14.8 L 11.1,19.15' },
+  'R': { w: 11.8, d: 'M 1.6,19.15 L 1.6,0.85 L 5.7,0.85 C 9.1,0.85 10.3,2.7 10.3,5.5 C 10.3,8.3 9.0,10.0 5.6,10.0 L 1.6,10.0 M 5.8,10.0 L 10.6,19.15' },
+  'S': { w: 10.8, d: 'M 9.6,3.8 C 9.0,1.7 7.4,0.85 5.4,0.85 C 2.8,0.85 1.3,2.4 1.3,4.9 C 1.3,7.5 3.1,8.6 5.6,9.5 C 8.4,10.5 10.0,11.7 10.0,14.6 C 10.0,17.4 8.0,19.15 5.2,19.15 C 2.8,19.15 1.2,17.9 0.9,15.8' },
+  'T': { w: 11.0, d: 'M 0.7,0.85 L 10.3,0.85 M 5.5,0.85 L 5.5,19.15' },
+  'U': { w: 11.8, d: 'M 1.5,0.85 L 1.5,12.5 C 1.5,16.9 3.3,19.15 5.9,19.15 C 8.5,19.15 10.3,16.9 10.3,12.5 L 10.3,0.85' },
+  'V': { w: 12.2, d: 'M 0.9,0.85 L 6.1,19.05 L 11.3,0.85' },
+  'W': { w: 16.0, d: 'M 0.8,0.85 L 3.8,19.05 L 8.0,4.2 L 12.2,19.05 L 15.2,0.85' },
+  'X': { w: 11.4, d: 'M 1.0,0.85 L 10.4,19.15 M 10.4,0.85 L 1.0,19.15' },
+  'Y': { w: 11.4, d: 'M 0.9,0.85 L 5.7,10.0 L 10.5,0.85 M 5.7,10.0 L 5.7,19.15' },
+  'Z': { w: 10.8, d: 'M 1.2,0.85 L 9.8,0.85 L 1.0,19.15 L 10.0,19.15' },
+  'a': { w: 9.0,  d: 'M 7.5,12.6 C 6.9,11.3 5.8,10.85 4.4,10.85 C 2.2,10.85 0.9,12.7 0.9,15.0 C 0.9,17.3 2.2,19.15 4.4,19.15 C 5.8,19.15 6.9,18.5 7.5,17.2 M 7.5,10.85 L 7.5,17.9 C 7.5,18.8 8.0,19.15 8.5,19.15' },
+  'c': { w: 8.0,  d: 'M 7.2,12.6 C 6.6,11.4 5.5,10.85 4.3,10.85 C 2.1,10.85 0.9,12.6 0.9,15.0 C 0.9,17.4 2.1,19.15 4.4,19.15 C 5.7,19.15 6.7,18.6 7.3,17.3' },
+  'e': { w: 8.2,  d: 'M 1.0,15.0 L 7.4,15.0 C 7.4,12.2 6.0,10.85 4.2,10.85 C 2.1,10.85 0.9,12.6 0.9,15.0 C 0.9,17.5 2.2,19.15 4.5,19.15 C 5.8,19.15 6.8,18.6 7.3,17.5' },
+  'm': { w: 13.6, d: 'M 1.2,10.85 L 1.2,19.15 M 1.2,13.6 C 1.8,11.6 3.0,10.85 4.3,10.85 C 5.8,10.85 6.8,11.8 6.8,13.7 L 6.8,19.15 M 6.8,13.6 C 7.4,11.6 8.6,10.85 9.9,10.85 C 11.4,10.85 12.4,11.8 12.4,13.7 L 12.4,19.15' },
+  'n': { w: 9.0,  d: 'M 1.3,10.85 L 1.3,19.15 M 1.3,13.6 C 2.1,11.6 3.4,10.85 4.9,10.85 C 6.6,10.85 7.7,11.9 7.7,13.9 L 7.7,19.15' },
+  'o': { w: 8.6,  d: 'M 4.3,10.85 C 2.0,10.85 0.9,12.6 0.9,15.0 C 0.9,17.4 2.0,19.15 4.3,19.15 C 6.6,19.15 7.7,17.4 7.7,15.0 C 7.7,12.6 6.6,10.85 4.3,10.85 Z' },
+  'r': { w: 6.4,  d: 'M 1.4,10.85 L 1.4,19.15 M 1.4,14.1 C 2.1,11.9 3.4,10.85 5.1,10.85 C 5.4,10.85 5.6,10.9 5.8,11.0' },
+  's': { w: 7.4,  d: 'M 6.5,12.2 C 6.0,11.2 5.0,10.85 3.8,10.85 C 2.1,10.85 1.1,11.6 1.1,12.8 C 1.1,14.1 2.2,14.6 3.9,15.0 C 5.7,15.4 6.6,16.0 6.6,17.2 C 6.6,18.4 5.4,19.15 3.7,19.15 C 2.2,19.15 1.2,18.6 0.8,17.6' },
+  'u': { w: 9.0,  d: 'M 1.3,10.85 L 1.3,16.0 C 1.3,18.1 2.4,19.15 4.2,19.15 C 5.6,19.15 6.8,18.4 7.6,16.8 M 7.6,10.85 L 7.6,17.9 C 7.6,18.8 8.0,19.15 8.5,19.15' },
+  'v': { w: 8.4,  d: 'M 0.8,10.85 L 4.2,19.05 L 7.6,10.85' },
+  'w': { w: 12.2, d: 'M 0.7,10.85 L 3.0,19.05 L 6.1,12.2 L 9.2,19.05 L 11.5,10.85' },
+  'x': { w: 8.2,  d: 'M 1.0,10.85 L 7.2,19.15 M 7.2,10.85 L 1.0,19.15' },
+  'z': { w: 7.8,  d: 'M 1.0,10.85 L 6.9,10.85 L 0.9,19.15 L 7.0,19.15' },
+  'b': { w: 8.9,  d: 'M 1.3,0.85 L 1.3,19.15 M 1.3,13.0 C 2.0,11.4 3.2,10.85 4.6,10.85 C 6.7,10.85 7.9,12.6 7.9,15.0 C 7.9,17.4 6.7,19.15 4.6,19.15 C 3.2,19.15 2.0,18.5 1.3,17.2' },
+  'd': { w: 9.0,  d: 'M 7.5,12.6 C 6.9,11.3 5.8,10.85 4.4,10.85 C 2.2,10.85 0.9,12.7 0.9,15.0 C 0.9,17.3 2.2,19.15 4.4,19.15 C 5.8,19.15 6.9,18.5 7.5,17.2 M 7.5,0.85 L 7.5,17.9 C 7.5,18.8 8.0,19.15 8.5,19.15' },
+  'h': { w: 9.0,  d: 'M 1.3,0.85 L 1.3,19.15 M 1.3,13.6 C 2.1,11.6 3.4,10.85 4.9,10.85 C 6.6,10.85 7.7,11.9 7.7,13.9 L 7.7,19.15' },
+  'k': { w: 8.4,  d: 'M 1.3,0.85 L 1.3,19.15 M 7.1,10.85 L 1.5,15.4 M 3.5,13.9 L 7.5,19.15' },
+  'l': { w: 5.0,  d: 'M 1.6,0.85 L 1.6,17.2 C 1.6,18.6 2.3,19.15 3.3,19.15 C 3.9,19.15 4.3,18.9 4.6,18.4' },
+  'i': { w: 4.8,  d: 'M 2.0,10.85 L 2.0,17.8 C 2.0,18.7 2.5,19.15 3.3,19.15 C 3.8,19.15 4.1,18.9 4.3,18.6', dots: [[2.0, 5.5]] },
+  't': { w: 6.4,  d: 'M 2.8,3.6 L 2.8,17.1 C 2.8,18.5 3.5,19.15 4.6,19.15 C 5.3,19.15 5.8,18.8 6.1,18.3 M 0.7,10.85 L 5.6,10.85' },
+  'g': { w: 9.0,  d: 'M 7.5,12.6 C 6.9,11.3 5.8,10.85 4.4,10.85 C 2.2,10.85 0.9,12.7 0.9,15.0 C 0.9,17.3 2.2,19.15 4.4,19.15 C 5.8,19.15 6.9,18.5 7.5,17.2 M 7.5,10.85 L 7.5,24.8 C 7.5,27.8 6.0,29.15 4.0,29.15 C 2.4,29.15 1.3,28.4 0.9,27.0' },
+  'p': { w: 8.9,  d: 'M 1.3,10.85 L 1.3,29.15 M 1.3,13.0 C 2.0,11.4 3.2,10.85 4.6,10.85 C 6.7,10.85 7.9,12.6 7.9,15.0 C 7.9,17.4 6.7,19.15 4.6,19.15 C 3.2,19.15 2.0,18.5 1.3,17.2' },
+  'q': { w: 9.0,  d: 'M 7.5,12.6 C 6.9,11.3 5.8,10.85 4.4,10.85 C 2.2,10.85 0.9,12.7 0.9,15.0 C 0.9,17.3 2.2,19.15 4.4,19.15 C 5.8,19.15 6.9,18.5 7.5,17.2 M 7.5,10.85 L 7.5,29.15' },
+  'y': { w: 8.8,  d: 'M 1.1,10.85 L 1.1,15.9 C 1.1,18.0 2.3,19.15 4.2,19.15 C 5.7,19.15 6.9,18.3 7.6,16.8 M 7.6,10.85 L 7.6,24.8 C 7.6,27.8 6.0,29.15 4.0,29.15 C 2.4,29.15 1.4,28.4 0.9,27.1' },
+  'f': { w: 6.8,  d: 'M 6.0,2.5 C 5.7,1.3 5.0,0.85 4.1,0.85 C 2.9,0.85 2.4,2.0 2.4,4.2 L 2.4,26.1 C 2.4,28.1 1.9,29.15 1.0,29.15 M 0.5,10.85 L 5.4,10.85' },
+  'j': { w: 5.4,  d: 'M 3.6,10.85 L 3.6,25.2 C 3.6,27.9 2.6,29.15 1.2,29.15 C 0.7,29.15 0.4,29.0 0.2,28.8', dots: [[3.6, 5.5]] },
+  ' ':  { w: 5.5, d: '' },
+  '-':  { w: 6.4, d: 'M 1.2,14.8 L 5.2,14.8' },
+  "'":  { w: 3.4, d: 'M 1.9,1.2 L 1.4,5.2' },
+  '.':  { w: 3.8, d: '', dots: [[1.9, 18.6]] },
+  '0':  { w: 9.2, d: 'M 4.6,0.85 C 2.0,0.85 0.9,4.6 0.9,10.0 C 0.9,15.4 2.0,19.15 4.6,19.15 C 7.2,19.15 8.3,15.4 8.3,10.0 C 8.3,4.6 7.2,0.85 4.6,0.85 Z' },
+  '1':  { w: 6.8, d: 'M 1.5,4.2 L 4.0,0.9 L 4.0,19.15 M 1.4,19.15 L 6.2,19.15' },
+  '2':  { w: 9.0, d: 'M 1.2,4.8 C 1.4,2.0 2.9,0.85 4.8,0.85 C 6.8,0.85 8.1,2.2 8.1,4.6 C 8.1,7.8 5.2,10.8 1.0,19.15 L 8.3,19.15' },
+  '3':  { w: 9.0, d: 'M 1.2,3.6 C 1.9,1.6 3.2,0.85 4.8,0.85 C 6.9,0.85 8.1,2.2 8.1,4.6 C 8.1,7.1 6.7,8.9 4.2,9.2 C 6.9,9.5 8.3,11.3 8.3,14.2 C 8.3,17.2 6.8,19.15 4.4,19.15 C 2.7,19.15 1.4,18.2 0.9,16.5' },
+  '4':  { w: 9.6, d: 'M 6.6,19.15 L 6.6,0.95 L 0.9,13.6 L 8.9,13.6' },
+  '5':  { w: 9.0, d: 'M 7.8,0.85 L 2.0,0.85 L 1.4,8.9 C 2.4,7.8 3.6,7.4 4.9,7.4 C 7.1,7.4 8.3,9.5 8.3,13.2 C 8.3,17.1 6.7,19.15 4.3,19.15 C 2.5,19.15 1.3,18.2 0.9,16.6' },
+  '6':  { w: 9.2, d: 'M 7.6,2.8 C 7.0,1.4 5.9,0.85 4.7,0.85 C 2.2,0.85 0.9,4.7 0.9,11.0 C 0.9,16.4 2.3,19.15 4.7,19.15 C 7.0,19.15 8.3,17.0 8.3,13.5 C 8.3,10.2 7.0,8.2 4.8,8.2 C 2.9,8.2 1.6,9.5 1.1,11.6' },
+  '7':  { w: 9.0, d: 'M 1.0,0.85 L 8.2,0.85 L 3.4,19.15' },
+  '8':  { w: 9.2, d: 'M 4.6,9.0 C 2.4,9.0 1.4,7.4 1.4,4.9 C 1.4,2.3 2.7,0.85 4.6,0.85 C 6.5,0.85 7.8,2.3 7.8,4.9 C 7.8,7.4 6.8,9.0 4.6,9.0 Z M 4.6,9.0 C 2.1,9.0 0.9,11.1 0.9,14.2 C 0.9,17.3 2.4,19.15 4.6,19.15 C 6.8,19.15 8.3,17.3 8.3,14.2 C 8.3,11.1 7.1,9.0 4.6,9.0 Z' },
+  '9':  { w: 9.2, d: 'M 1.6,17.2 C 2.2,18.6 3.3,19.15 4.5,19.15 C 7.0,19.15 8.3,15.3 8.3,9.0 C 8.3,3.6 6.9,0.85 4.5,0.85 C 2.2,0.85 0.9,3.0 0.9,6.5 C 0.9,9.8 2.2,11.8 4.4,11.8 C 6.3,11.8 7.6,10.5 8.1,8.4' }
+};
+const ENG_GAP = 1.15;
+function measureEngWord(word) {
+  let total = 0;
+  const chars = Array.from(word || '');
+  chars.forEach((ch, idx) => {
+    const g = ENG_GLYPHS[ch];
+    total += g ? g.w : 7.5;
+    if (idx < chars.length - 1) total += ENG_GAP;
+  });
+  return total;
+}
+function calcEngRowLayout(word, trackW) {
+  const rawW = measureEngWord(word) + 3.2;
+  let copies = 3, gap = 24, sx = 1.0;
+  const maxContent = trackW - 22;
+  if (rawW * 3 + gap * 2 > maxContent) {
+    gap = 16;
+    if (rawW * 3 + gap * 2 > maxContent) {
+      const neededSx = (maxContent - gap * 2) / (rawW * 3);
+      if (neededSx >= 0.86) {
+        sx = neededSx;
+      } else {
+        copies = 2; gap = 28;
+        sx = Math.min(1.0, (maxContent - gap) / (rawW * 2));
+        if (sx < 0.82) { copies = 1; sx = Math.min(1.0, maxContent / rawW); }
+      }
+    }
+  }
+  return { rawW, copies, gap, sx, slotStep: rawW * sx + gap };
+}
+function buildWordSVGPaths(word, xOffset, color, scaleX) {
+  const sx = scaleX || 1;
+  let x = 0;
+  let out = `<g transform="translate(${xOffset.toFixed(2)},0) scale(${sx.toFixed(4)},1) matrix(1 0 -0.105 1 2.2 0)" fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">`;
+  const dots = [];
+  Array.from(word || '').forEach(ch => {
+    const g = ENG_GLYPHS[ch];
+    if (g) {
+      if (g.d) out += `<path d="${g.d}" transform="translate(${x.toFixed(2)},0)"/>`;
+      if (g.dots) g.dots.forEach(pt => dots.push([x + pt[0], pt[1]]));
+      x += g.w + ENG_GAP;
+    } else {
+      out += `<text x="${(x + 3.5).toFixed(2)}" y="19" fill="${color}" stroke="none" font-size="14" font-family="Arial,sans-serif" text-anchor="middle">${esc(ch)}</text>`;
+      x += 8.2 + ENG_GAP;
+    }
+  });
+  dots.forEach(pt => {
+    out += `<circle cx="${pt[0].toFixed(2)}" cy="${pt[1].toFixed(2)}" r="1.2" fill="${color}" stroke="none"/>`;
+  });
+  out += `</g>`;
+  return out;
+}
+function renderEngRowSVG(word, trackW = 540, lineH = 30) {
+  const padY = 2.0, vbH = lineH + padY * 2;
+  const lay = calcEngRowLayout(word, trackW);
+  let svg = `<svg viewBox="0 -${padY} ${trackW} ${vbH}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<line x1="0" y1="0"  x2="${trackW}" y2="0"  stroke="#60A5FA" stroke-width="0.9"/>`;
+  svg += `<line x1="0" y1="10" x2="${trackW}" y2="10" stroke="#F87171" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+  svg += `<line x1="0" y1="20" x2="${trackW}" y2="20" stroke="#DC2626" stroke-width="1.15"/>`;
+  svg += `<line x1="0" y1="30" x2="${trackW}" y2="30" stroke="#60A5FA" stroke-width="0.9"/>`;
+  for (let i = 0; i < lay.copies; i++) {
+    svg += buildWordSVGPaths(word, 10 + i * lay.slotStep, i === 0 ? '#0F172A' : '#CBD5E1', lay.sx);
+  }
+  svg += `</svg>`;
+  return svg;
+}
+function drawEngWordCanvas(ctx, word, xStart, yTop, unitH, color, scaleX) {
+  const s = unitH / 30;
+  const sx = scaleX || 1;
+  ctx.save();
+  ctx.translate(xStart, yTop);
+  ctx.scale(s * sx, s);
+  ctx.transform(1, 0, -0.105, 1, 2.2, 0);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  let x = 0;
+  Array.from(word || '').forEach(ch => {
+    const g = ENG_GLYPHS[ch];
+    if (g) {
+      if (g.d) {
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.stroke(new Path2D(g.d));
+        ctx.restore();
+      }
+      if (g.dots) {
+        g.dots.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(x + pt[0], pt[1], 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      x += g.w + ENG_GAP;
+    } else {
+      ctx.font = '14px Arial,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ch, x + 3.5, 19);
+      x += 8.2 + ENG_GAP;
+    }
+  });
+  ctx.restore();
+}
+
 function renderEngPreview() {
   if (!lastEngData) { genEng(); return; }
   const title = document.getElementById('eTitle').value.trim() || '英语单词练习单';
@@ -685,11 +855,7 @@ function renderEngPreview() {
     body = words.map((w, i) => `
       <div class="four-line-row">
         <div class="fl-label">${i+1}. ${esc(w.zh)}</div>
-        <div class="fl-track">
-          <span class="fl-word-solid">${esc(w.en)}</span>
-          <span class="fl-word-trace">${esc(w.en)}</span>
-          <span class="fl-word-trace">${esc(w.en)}</span>
-        </div>
+        <div class="fl-svg-wrap">${renderEngRowSVG(w.en, 490, 30)}</div>
       </div>`).join('');
   } else {
     body = '<div class="eng-list">' + words.map((w, i) => {
@@ -856,20 +1022,35 @@ function exportImages(tab) {
     const { c, ctx } = makeA4Canvas();
     drawSheetHeader(ctx, d.title, ['班级：______','姓名：______','日期：__月__日','得分：___ / ' + d.words.length]);
     if (d.mode === 'trace') {
-      const rowH = Math.min(84, 1400 / Math.max(1, d.words.length));
+      const n = Math.max(1, d.words.length);
+      const rowH = Math.min(86, 1410 / n);
+      const unitH = Math.min(54, rowH * 0.68);
+      const lx = 266, lw = 894;
+      const trackW = 490;
+      const pxPerUnit = lw / trackW;
       d.words.forEach((w, i) => {
-        const y = 225 + i * rowH;
-        ctx.fillStyle = '#475569'; ctx.font = 'bold 22px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText((i+1) + '. ' + w.zh, 250, y + 38);
-        const lx = 276, lw = 884, lh = 52;
-        ['#93C5FD','#FCA5A5','#DC2626','#93C5FD'].forEach((col, li) => {
-          ctx.strokeStyle = col; ctx.lineWidth = li === 2 ? 2.5 : 1.8;
-          ctx.beginPath(); ctx.moveTo(lx, y + li * (lh/3)); ctx.lineTo(lx + lw, y + li * (lh/3)); ctx.stroke();
+        const yTop = 228 + i * rowH + (rowH - unitH) * 0.42;
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 22px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText((i+1) + '. ' + w.zh, 246, yTop + unitH * 0.62);
+        // 4-line 3-equal-space guides matching HTML SVG preview
+        const guides = [
+          { col: '#60A5FA', w: 1.7, dash: [] },
+          { col: '#F87171', w: 1.5, dash: [7, 5] },
+          { col: '#DC2626', w: 2.2, dash: [] },
+          { col: '#60A5FA', w: 1.7, dash: [] }
+        ];
+        guides.forEach((g, li) => {
+          const ly = yTop + li * (unitH / 3);
+          ctx.save();
+          ctx.strokeStyle = g.col; ctx.lineWidth = g.w; ctx.setLineDash(g.dash);
+          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + lw, ly); ctx.stroke();
+          ctx.restore();
         });
-        ctx.font = 'bold 34px "Comic Sans MS","Trebuchet MS",sans-serif'; ctx.textAlign = 'left';
-        ctx.fillStyle = '#0F172A'; ctx.fillText(w.en, lx + 20, y + 34);
-        ctx.fillStyle = '#CBD5E1'; ctx.fillText(w.en, lx + 300, y + 34);
-        ctx.fillText(w.en, lx + 580, y + 34);
+        const lay = calcEngRowLayout(w.en, trackW);
+        for (let cIdx = 0; cIdx < lay.copies; cIdx++) {
+          const xPos = lx + (10 + cIdx * lay.slotStep) * pxPerUnit;
+          drawEngWordCanvas(ctx, w.en, xPos, yTop, unitH, cIdx === 0 ? '#0F172A' : '#CBD5E1', lay.sx);
+        }
       });
     } else {
       const eCols = 2, eRows = Math.ceil(d.words.length / 2), eW = 540, eH = Math.min(92, 1400 / Math.max(1, eRows));
