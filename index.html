@@ -557,9 +557,7 @@ function generateSyncLink() {
   }
   const ts = Math.floor(Date.now() / 1000);
   const sig = sha256Hex('SYNC|' + ts + '|' + APP_SALT).slice(0, 10);
-  const baseUrl = (location.protocol === 'file:' || !location.origin || location.origin === 'null')
-    ? 'https://xueba-box.github.io/'
-    : (location.origin + location.pathname);
+  const baseUrl = 'https://xueba-box.github.io/';
   const link = baseUrl + '?sync=' + ts + '-' + sig;
   localStorage.setItem('xbd_sync_gen_count', String(used + 1));
   const left = Math.max(0, SYNC_MAX_GEN - (used + 1));
