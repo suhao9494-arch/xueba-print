@@ -217,13 +217,13 @@
   <div class="brand">
     <div class="logo">学</div>
     <div>
-      <h1>学霸打印盒 v1.2 · 小学每日练习一键出卷</h1>
+      <h1>学霸打印盒 v1.3 · 小学每日练习一键出卷</h1>
       <p>口算/竖式无限出题 ＋ 英语单词默写与四线三格字帖 ＋ 拼音田字格听写单</p>
     </div>
   </div>
   <div class="h-right">
-    <div class="safe-pill">👀 护眼纸质打印 · 免费体验2次高清出卷</div>
-    <button id="licBadge" class="lic-btn" onclick="openLicModal()">🎁 免费体验剩余 2 次 · 点击激活</button>
+    <div class="safe-pill">👀 护眼纸质打印 · 出题预览永久免费 · 送2套免费打印</div>
+    <button id="licBadge" class="lic-btn" onclick="openLicModal()">🎁 免费打印/存图剩 2 套 · 激活永久版</button>
   </div>
 </header>
 
@@ -240,9 +240,9 @@
       <div class="sidebar">
         <h2>口算 / 竖式参数设置</h2>
         <label>练习卷标题</label>
-        <input type="text" id="mTitle" value="小学数学每日口算打卡练习">
+        <input type="text" id="mTitle" value="小学数学每日口算打卡练习" oninput="renderMathPreview()">
         <label>年级与题型预设</label>
-        <select id="mPreset">
+        <select id="mPreset" onchange="genMath()">
           <option value="add10">一年级：10以内加减法</option>
           <option value="add20">一年级：20以内进退位加减</option>
           <option value="add100" selected>二年级：100以内加减法</option>
@@ -254,7 +254,7 @@
           <option value="vert">通用：两/三位数竖式计算（带演算框）</option>
         </select>
         <label>题目数量</label>
-        <select id="mCount">
+        <select id="mCount" onchange="genMath()">
           <option value="20">20 题（适合竖式）</option>
           <option value="30">30 题（轻松打卡）</option>
           <option value="48" selected>48 题（推荐 4 列满页）</option>
@@ -262,14 +262,14 @@
           <option value="80">80 题（学霸冲刺）</option>
         </select>
         <label>排版列数</label>
-        <select id="mCols">
+        <select id="mCols" onchange="renderMathPreview()">
           <option value="2">2 列（大字不伤眼）</option>
           <option value="3">3 列（适中推荐）</option>
           <option value="4" selected>4 列（标准题卡）</option>
         </select>
-        <label class="check"><input type="checkbox" id="mShowAns" checked> 附带独立「家长参考答案页」</label>
-        <button class="btn btn-gen" onclick="genMath()">🎲 换一批不重题练习卷</button>
-        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <label class="check"><input type="checkbox" id="mShowAns" checked onchange="renderMathPreview()"> 附带独立「家长参考答案页」</label>
+        <button class="btn btn-gen" onclick="genMath()">🎲 换一批不重题（免费无限预览）</button>
+        <button class="btn btn-print" onclick="doPrint('math')">🖨️ 电脑打印 / 导出 PDF</button>
         <button class="btn btn-sub" onclick="exportImages('math')">🖼️ 微信/手机生成高清 A4 图片</button>
         <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按图片存相册，发给打印店或家用打印机直接打！</div>
       </div>
@@ -283,7 +283,7 @@
       <div class="sidebar">
         <h2>英语默写 / 字帖设置</h2>
         <label>练习单标题</label>
-        <input type="text" id="eTitle" value="小学英语单词默写与规范描红">
+        <input type="text" id="eTitle" value="小学英语单词默写与规范描红" oninput="renderEngPreview()">
         <label>选择课本词库预设（或下方自填）</label>
         <select id="ePreset" onchange="loadEngPreset()">
           <option value="pep3">人教PEP 三年级核心词汇（16词）</option>
@@ -292,17 +292,17 @@
           <option value="pep6">人教PEP 六年级高频词汇（16词）</option>
         </select>
         <label>自定义单词列表（每行：英文 中文）</label>
-        <textarea id="eWords" rows="7"></textarea>
+        <textarea id="eWords" rows="7" oninput="genEng()"></textarea>
         <label>生成模式</label>
-        <select id="eMode">
+        <select id="eMode" onchange="renderEngPreview()">
           <option value="zh2en">看中文 → 写英文（默写单）</option>
           <option value="en2zh">看英文 → 写中文（自测单）</option>
           <option value="trace" selected>规范英语四线三格描红字帖</option>
         </select>
-        <label class="check"><input type="checkbox" id="eShuffle"> 随机打乱单词顺序</label>
-        <label class="check"><input type="checkbox" id="eShowAns" checked> 附带独立答案核对页</label>
-        <button class="btn btn-gen" onclick="genEng()">✨ 生成英语打印单</button>
-        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <label class="check"><input type="checkbox" id="eShuffle" onchange="genEng()"> 随机打乱单词顺序</label>
+        <label class="check"><input type="checkbox" id="eShowAns" checked onchange="renderEngPreview()"> 附带独立答案核对页</label>
+        <button class="btn btn-gen" onclick="genEng()">✨ 重新生成/打乱顺序（免费预览）</button>
+        <button class="btn btn-print" onclick="doPrint('eng')">🖨️ 电脑打印 / 导出 PDF</button>
         <button class="btn btn-sub" onclick="exportImages('eng')">🖼️ 微信/手机生成高清 A4 图片</button>
         <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按保存相册直接打！</div>
       </div>
@@ -316,16 +316,16 @@
       <div class="sidebar">
         <h2>汉字田字格 / 听写描红</h2>
         <label>练习纸标题</label>
-        <input type="text" id="cTitle" value="小学生生字田字格描红练习纸">
+        <input type="text" id="cTitle" value="小学生生字田字格描红练习纸" oninput="genCn(true)">
         <label>输入生字或词语（空格/逗号/换行分隔）</label>
-        <textarea id="cWords" rows="6">春夏秋冬 蓝天白云 认真思考 努力学习 勇敢坚强 礼貌待人 保护环境 节约用水</textarea>
+        <textarea id="cWords" rows="6" oninput="genCn(false)">春夏秋冬 蓝天白云 认真思考 努力学习 勇敢坚强 礼貌待人 保护环境 节约用水</textarea>
         <label>模式选择</label>
-        <select id="cMode">
+        <select id="cMode" onchange="genCn(false)">
           <option value="copy" selected>1个范字 + 2个描红 + 空白临写（字帖）</option>
           <option value="dict">空白拼音田字格（家长报听写用）</option>
         </select>
-        <button class="btn btn-gen" onclick="genCn()">✨ 生成田字格练习纸</button>
-        <button class="btn btn-print" onclick="doPrint()">🖨️ 电脑打印 / 导出 PDF</button>
+        <button class="btn btn-gen" onclick="genCn(false)">✨ 重新生成田字格（免费预览）</button>
+        <button class="btn btn-print" onclick="doPrint('cn')">🖨️ 电脑打印 / 导出 PDF</button>
         <button class="btn btn-sub" onclick="exportImages('cn')">🖼️ 微信/手机生成高清 A4 图片</button>
         <div class="mobile-tip">📱 <strong>微信里也能用：</strong>点「生成高清 A4 图片」→ 长按保存相册直接打！</div>
       </div>
@@ -350,7 +350,7 @@
 <div class="modal-bg" id="licModal" onclick="if(event.target===this) closeLicModal()">
   <div class="modal">
     <h2>🔑 学霸打印盒 · 激活永久无限版</h2>
-    <p>本工具纯本地运行、零广告不伤眼。<strong>每位新用户可免激活免费导出/打印 2 次高清 A4 练习卷</strong>；复制下方「本机设备码」发给分享给您的老师/朋友或店铺客服换取激活码，即可解锁<strong>永久无水印无限出题打印（支持登记手机+电脑 2 台设备）</strong>。</p>
+    <p>本工具纯本地运行、零广告不伤眼。<strong>换题和调参数预览永久免费；每位新用户赠送 2 套免费无水印高清 A4 打印/存图额度（同一套卷子重复保存不扣次）</strong>。复制下方「本机设备码」发给推荐人或店铺客服换取激活码，即可解锁<strong>永久无限出题打印（支持登记手机+电脑 2 台设备）</strong>。</p>
     <div class="dev-box">
       <code id="devCodeDisplay">XBD-0000-0000-0000</code>
       <button class="btn btn-sub" style="width:auto;margin:0;" onclick="copyDevCode()">复制</button>
@@ -425,19 +425,34 @@ function verifyKey(dev, key) {
   }
   return { ok: false, msg: '格式不正确，应以 XBD-P- 或 XBD-T- 开头。' };
 }
+const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+let currentTab = 'math';
+let sheetSeq = 0;
+function nextSheetId(prefix) { return prefix + '-' + Date.now() + '-' + (++sheetSeq); }
+
 const FREE_TRIAL_LIMIT = 2;
-function getFreeUsed() {
-  const n = parseInt(localStorage.getItem('xbd_free_used') || '0', 10);
-  return isNaN(n) || n < 0 ? 0 : n;
+function getUsedSheetIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('xbd_free_sheet_ids') || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
 }
 function getFreeLeft() {
-  return Math.max(0, FREE_TRIAL_LIMIT - getFreeUsed());
+  return Math.max(0, FREE_TRIAL_LIMIT - getUsedSheetIds().length);
 }
-function consumeFreeTrial() {
-  const used = getFreeUsed() + 1;
-  localStorage.setItem('xbd_free_used', String(used));
+function tryConsumeSheetTrial(sheetId) {
+  if (licInfo.ok) return { allowed: true, newlyConsumed: false, alreadyCounted: false, left: 999 };
+  const used = getUsedSheetIds();
+  if (sheetId && used.includes(sheetId)) {
+    return { allowed: true, newlyConsumed: false, alreadyCounted: true, left: Math.max(0, FREE_TRIAL_LIMIT - used.length) };
+  }
+  if (used.length >= FREE_TRIAL_LIMIT) {
+    return { allowed: false, newlyConsumed: false, alreadyCounted: false, left: 0 };
+  }
+  used.push(sheetId || ('sheet-' + Date.now()));
+  localStorage.setItem('xbd_free_sheet_ids', JSON.stringify(used));
   refreshLic();
-  return Math.max(0, FREE_TRIAL_LIMIT - used);
+  return { allowed: true, newlyConsumed: true, alreadyCounted: false, left: Math.max(0, FREE_TRIAL_LIMIT - used.length) };
 }
 
 let licInfo = { ok: false, label: '未激活 · 点击激活' };
@@ -451,7 +466,7 @@ function refreshLic() {
     b.textContent = '✓ ' + licInfo.label;
   } else {
     const left = getFreeLeft();
-    b.textContent = left > 0 ? ('🎁 免费体验剩 ' + left + ' 次 · 激活永久版') : '🔒 体验已满 · 点击激活永久版';
+    b.textContent = left > 0 ? ('🎁 免费打印/存图剩 ' + left + ' 套 · 激活永久版') : '🔒 2套免费打印已用完 · 激活永久版';
   }
   b.classList.toggle('active', licInfo.ok);
 }
@@ -468,21 +483,31 @@ function activateLicense() {
   const m = document.getElementById('licMsg');
   if (r.ok) {
     localStorage.setItem('xbd_lic_key', k.toUpperCase());
-    refreshLic(); genMath(); genEng(); genCn();
+    refreshLic(); genMath(); genEng(); genCn(false);
     m.className = 'msg ok'; m.textContent = '激活成功！水印已去除，可以无限高清打印了！';
     setTimeout(closeLicModal, 900);
   } else { m.className = 'msg err'; m.textContent = r.msg; }
 }
-function doPrint() {
+function getSheetIdByTab(tab) {
+  if (tab === 'math') return lastMathData && lastMathData.id;
+  if (tab === 'eng') return lastEngData && lastEngData.id;
+  if (tab === 'cn') return lastCnData && lastCnData.id;
+  return null;
+}
+function doPrint(tab) {
+  const targetTab = tab || currentTab;
+  if (isWeChat) {
+    return exportImages(targetTab);
+  }
   if (!licInfo.ok) {
-    if (getFreeLeft() <= 0) {
+    const res = tryConsumeSheetTrial(getSheetIdByTab(targetTab));
+    if (!res.allowed) {
       openLicModal();
       const m = document.getElementById('licMsg');
       m.className = 'msg err';
-      m.textContent = '🎁 2 次免费高清打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限打印！';
+      m.textContent = '🎁 2 套免费高清打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限打印！';
       return;
     }
-    consumeFreeTrial();
     document.body.classList.add('trial-clean-print');
     const cleanup = () => {
       document.body.classList.remove('trial-clean-print');
@@ -496,6 +521,7 @@ function doPrint() {
   window.print();
 }
 function switchTab(t) {
+  currentTab = t;
   ['math','eng','cn'].forEach(x => {
     document.getElementById('t-'+x).classList.toggle('active', x === t);
     document.getElementById('p-'+x).classList.toggle('active', x === t);
@@ -571,11 +597,8 @@ function makeOneMath(preset) {
 }
 
 function genMath() {
-  const title = document.getElementById('mTitle').value.trim() || '小学数学口算练习';
   const preset = document.getElementById('mPreset').value;
   const count = parseInt(document.getElementById('mCount').value, 10);
-  const cols = preset === 'vert' ? Math.min(parseInt(document.getElementById('mCols').value, 10), 3) : parseInt(document.getElementById('mCols').value, 10);
-  const showAns = document.getElementById('mShowAns').checked;
 
   const seen = new Set(), items = [];
   let guard = 0;
@@ -584,6 +607,17 @@ function genMath() {
     const it = makeOneMath(preset);
     if (!seen.has(it.q)) { seen.add(it.q); items.push(it); }
   }
+  lastMathData = { id: nextSheetId('math'), preset, items };
+  renderMathPreview();
+}
+
+function renderMathPreview() {
+  if (!lastMathData) { genMath(); return; }
+  const title = document.getElementById('mTitle').value.trim() || '小学数学口算练习';
+  const preset = lastMathData.preset;
+  const cols = preset === 'vert' ? Math.min(parseInt(document.getElementById('mCols').value, 10), 3) : parseInt(document.getElementById('mCols').value, 10);
+  const showAns = document.getElementById('mShowAns').checked;
+  const items = lastMathData.items;
 
   const gridStyle = `grid-template-columns: repeat(${cols}, 1fr);`;
   const bodyHTML = preset === 'vert'
@@ -607,7 +641,7 @@ function genMath() {
     </div>`;
   }
   document.getElementById('mathOut').innerHTML = html;
-  lastMathData = { title, preset, cols, items, showAns };
+  lastMathData = { ...lastMathData, title, cols, showAns };
   fitMobilePreview();
 }
 
@@ -631,13 +665,20 @@ function parseWordLines(raw) {
   }).filter(x => x.en);
 }
 function genEng() {
-  const title = document.getElementById('eTitle').value.trim() || '英语单词练习单';
-  const mode = document.getElementById('eMode').value;
   const shuffle = document.getElementById('eShuffle').checked;
-  const showAns = document.getElementById('eShowAns').checked;
   let words = parseWordLines(document.getElementById('eWords').value);
   if (!words.length) { words = parseWordLines(ENG_PRESETS.pep3); }
   if (shuffle) { words = words.slice().sort(() => Math.random() - 0.5); }
+  lastEngData = { id: nextSheetId('eng'), words };
+  renderEngPreview();
+}
+
+function renderEngPreview() {
+  if (!lastEngData) { genEng(); return; }
+  const title = document.getElementById('eTitle').value.trim() || '英语单词练习单';
+  const mode = document.getElementById('eMode').value;
+  const showAns = document.getElementById('eShowAns').checked;
+  const words = lastEngData.words;
 
   let body = '';
   if (mode === 'trace') {
@@ -673,12 +714,12 @@ function genEng() {
     </div>`;
   }
   document.getElementById('engOut').innerHTML = html;
-  lastEngData = { title, mode, words, showAns };
+  lastEngData = { ...lastEngData, title, mode, showAns };
   fitMobilePreview();
 }
 
 // ===== 3. Chinese Tianzige =====
-function genCn() {
+function genCn(keepId) {
   const title = document.getElementById('cTitle').value.trim() || '小学生生字田字格练习纸';
   const mode = document.getElementById('cMode').value;
   const words = document.getElementById('cWords').value.split(/[\s,，、；;]+/).filter(Boolean).slice(0, 12);
@@ -707,7 +748,8 @@ function genCn() {
     ${rows}
     <div class="foot-tip"><span>学霸打印盒 · 规范拼音田字格练习纸</span><span>护眼清晰 · 直接 A4 打印</span></div>
   </div>`;
-  lastCnData = { title, mode, words };
+  const id = (keepId === true && lastCnData && lastCnData.id) ? lastCnData.id : nextSheetId('cn');
+  lastCnData = { id, title, mode, words };
   fitMobilePreview();
 }
 
@@ -746,17 +788,25 @@ function drawSheetFooter(ctx, leftTxt, rightTxt) {
   ctx.textAlign = 'right'; ctx.fillText(rightTxt, 1160, 1690);
 }
 function exportImages(tab) {
+  if (tab === 'math' && !lastMathData) genMath();
+  if (tab === 'eng' && !lastEngData) genEng();
+  if (tab === 'cn' && !lastCnData) genCn(false);
+
   let trialBanner = '';
   if (!licInfo.ok) {
-    if (getFreeLeft() <= 0) {
+    const res = tryConsumeSheetTrial(getSheetIdByTab(tab));
+    if (!res.allowed) {
       openLicModal();
       const m = document.getElementById('licMsg');
       m.className = 'msg err';
-      m.textContent = '🎁 2 次免费高清存图打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限版！';
+      m.textContent = '🎁 2 套免费高清存图打印体验已用完！复制上方设备码发给推荐人/客服，即可解锁永久无限版！';
       return;
     }
-    const rem = consumeFreeTrial();
-    trialBanner = `<div style="background:#ECFDF5;border:1.5px solid #6EE7B7;color:#065F46;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;">🎁 已使用 1 次免费高清体验（剩余 ${rem} 次）！长按下方图片保存相册即可直接打印；觉得好用可点右上角解锁永久无限版～</div>`;
+    if (res.alreadyCounted) {
+      trialBanner = `<div style="background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;">🎁 本套练习卷已在免费体验额度内，重复保存不额外扣次（当前剩余 ${res.left} 套）！</div>`;
+    } else {
+      trialBanner = `<div style="background:#ECFDF5;border:1.5px solid #6EE7B7;color:#065F46;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;">🎁 已使用 1 套免费高清体验（当前剩余 ${res.left} 套）！长按下方图片存相册即可打印；换题预览永久免费～</div>`;
+    }
   }
   const pages = [];
   if (tab === 'math' && lastMathData) {
@@ -902,10 +952,20 @@ function exportImages(tab) {
 }
 
 // Init
+if (isWeChat) {
+  document.querySelectorAll('.btn-print').forEach(el => { el.style.display = 'none'; });
+  document.querySelectorAll('.btn-sub').forEach(el => {
+    el.style.background = 'var(--accent)';
+    el.style.color = '#fff';
+    el.style.border = 'none';
+    el.style.fontSize = '15px';
+    el.style.padding = '12px';
+  });
+}
 refreshLic();
 loadEngPreset();
 genMath();
-genCn();
+genCn(false);
 const qp = new URLSearchParams(location.search);
 if (qp.get('tab')) switchTab(qp.get('tab'));
 </script>
